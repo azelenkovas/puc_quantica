@@ -57,4 +57,4 @@ build/
 *.lol
 *.pyg
 _minted*/
-
+*.pdf
