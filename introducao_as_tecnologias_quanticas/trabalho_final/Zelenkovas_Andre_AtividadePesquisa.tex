@@ -1,7 +1,8 @@
-\documentclass[journal]{IEEEtran}
+\documentclass[journa,onecolumn]{IEEEtran}
 % Use [conference] instead of [journal] if you are submitting to a conference.
 
 % 1. Encoding and language support (for pdfLaTeX)
+\usepackage[margin=1.2in]{geometry}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[portuguese]{babel}
@@ -24,10 +25,14 @@
 \usepackage{verbatim}
 \usepackage{graphicx}
 \usepackage{cite}
+\usepackage{siunitx}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[version=4]{mhchem}
 
 \begin{document}
 
-\title{Química quântica computacional para captura de CO$_2$ com aprendizado de máquina quântico \textsc{(qml)}}
+\title{Química quântica computacional para captura de \ce{CO2} com aprendizado de máquina quântico \textsc{(qml)}}
 
 \author{André G. Zelenkovas}
 
@@ -37,8 +42,8 @@
 \maketitle
 
 \begin{abstract}
-Este trabalho explora as similaridades entre a quimica quântica computacional utilizada no contexto de detecção de CO$_2$ e o aprendizado de máquina quântico \textsc{(qml)} 
-e propõe um projeto que combina as duas tecnologias: triagem acelerada de sorventes de CO$_2$ com aprendizado de máquina quântico.
+Este trabalho explora as similaridades entre a quimica quântica computacional utilizada no contexto de detecção de \ce{CO2} e o aprendizado de máquina quântico \textsc{(qml)} 
+e propõe um projeto que combina as duas tecnologias: triagem acelerada de sorventes de \ce{CO2} com aprendizado de máquina quântico.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -48,7 +53,7 @@ Machine learning, quantum computing, quantum algorithm, Computational chemistry,
 \section{Introdução}
 \IEEEPARstart{D}{esde} a segunda revolução quântica, pesquisadores podem aplicar princípios de física quântica a seus experimentos de forma a criar novas tecnologias. Um dos exemplos mais notórios é a 
 utilização da computação quântica para pesquisas sobre produtos que podem ser utilizados em processos industriais ou comerciais. Este artigo explora um desses casos: a utilização de computação quântica para 
-analisar materiais sorventes de gás carbônico (CO$_2$). 
+analisar materiais sorventes de gás carbônico (\ce{CO2}). 
 
 \subsection{A segunda revolução quântica}
 
@@ -57,31 +62,168 @@ quando físicos teóricos trabalhando em conjuto descobriram novas regras de com
 
 A característica marcante da segunda revolução quântica é a realização de que nós não somos mais meros observadores da realidade quântica, mas agora podemos manipulá-la. Na segunda revolução quântica, agora podemos aplicar mecânica quântica para criar novos átomos, moléculas e materiais que não existem na natureza. Podemos criar novos tipos de sensores, computadores e sistemas de comunicação que exploram propriedades quânticas como superposição, entrelaçamento e interferência. A segunda revolução quântica é a base da computação quântica, da criptografia quântica, da metrologia quântica e de muitas outras tecnologias emergentes. Deutsch \cite{deutsch2020harnessingpowersecondquantum} coloca essa mudança de paradigma no encontro entre a mecânica quântica e a ciência da informação, que criou o campo de pesquisa da ciência da informação quântica. Ele argumenta que questões acerca dos fundamentos da mecânica quântica, há muito consideradas resolvidas, foram reabertas e transformadas em princípios de engenharia, como por exemplo o teorema de não clonagem, que afirma que não é possível criar uma cópia perfeita de um estado quântico desconhecido. Acin et al. \cite{acin2018roadmap} põem a segunda revolução quântica num contexto histórico e estratégico. Eles descrevem como uma série de experimentos em resfriamento de lasers, captura de átomos, condensação de Bose-Einstein e o controle de sistemas quânticos únicos levaram ao crescimento de um campo interdisciplinar de pesquisa aplicada, e organizam tecnologias quânticas em quatro setores: comunicação, simulação, computação, e detecção e medição.
 
-
 \subsection{Tecnologias escolhidas}
 
-Utilizando a taxonomia descrita em \cite{acin2018roadmap}, este trabalho explora a utilização de duas tecnologias da segunda revolução quântica que estão em campos vizinhos: a química quântica computacional e o aprendizado de máquina quântico \textsc{(qml)}. A primeira é utilizada para analisar materiais sorventes de CO$_2$ e a segunda é utilizada para acelerar o processo de triagem desses materiais. Vamos explorar os fundamentos físicos, o estado da arte, os requisitos técnicos e a conexão com a ementa do curso de cada uma dessas tecnologias. Além disso, vamos propor um projeto prático que integra as duas tecnologias e traz os dois campos para um só.
-
+Utilizando a taxonomia descrita em \cite{acin2018roadmap}, este trabalho explora a utilização de duas tecnologias da segunda revolução quântica que estão em campos vizinhos: a química quântica computacional e o aprendizado de máquina quântico \textsc{(qml)}. A primeira é utilizada para analisar materiais sorventes de \ce{CO2} e a segunda é utilizada para acelerar o processo de triagem desses materiais. Vamos explorar os fundamentos físicos, o estado da arte, os requisitos técnicos e a conexão com a ementa do curso de cada uma dessas tecnologias. Além disso, vamos propor um projeto prático que integra as duas tecnologias e traz os dois campos para um só.
 
 \subsection{Objetivo do artigo e estrutura do texto}
 
-O objetivo deste artigo é explorar as similaridades entre a química quântica computacional utilizada no contexto de detecção de CO$_2$ e o aprendizado de máquina quântico \textsc{(qml)} e propor um projeto que combina as duas tecnologias: triagem acelerada de sorventes de CO$_2$ com aprendizado de máquina quântico. Vamos explorar os fundamentos físicos, o estado da arte, os requisitos técnicos e a conexão com a ementa do curso de cada uma dessas tecnologias. Além disso, vamos propor um projeto prático que integra as duas tecnologias: a aceleração da triagem de sorventes de CO$_2$ com aprendizado de máquina quântico. 
+O objetivo deste artigo é explorar as similaridades entre a química quântica computacional utilizada no contexto de detecção de \ce{CO2} e o aprendizado de máquina quântico \textsc{(qml)} e propor um projeto que combina as duas tecnologias: triagem acelerada de sorventes de \ce{CO2} com aprendizado de máquina quântico. Vamos explorar os fundamentos físicos, o estado da arte, os requisitos técnicos e a conexão com a ementa do curso de cada uma dessas tecnologias. Além disso, vamos propor um projeto prático que integra as duas tecnologias: a aceleração da triagem de sorventes de \ce{CO2} com aprendizado de máquina quântico. 
 
-O artigo está estruturado da seguinte forma: na Seção \textsc{ii}, exploramos a química quântica computacional para detecção de CO$_2$: fundamentos físicos, estado da arte, requisitos técnicos e conexão com a ementa; na Seção \textsc{iii}, exploramos o aprendizado de máquina quântico \textsc{(qml)}, com as mesmas subseções da seção anterior; na Seção \textsc{iv}, fazemos uma análise comparativa e integração das duas tecnologias; na Seção \textsc{v}, propomos um projeto prático que conecta as duas tecnologias; e finalmente, na Seção \textsc{vi}, apresentamos nossas conclusões.
+O artigo está estruturado da seguinte forma: na Seção \textsc{ii}, exploramos a química quântica computacional para detecção de \ce{CO2}: fundamentos físicos, estado da arte, requisitos técnicos e conexão com a ementa; na Seção \textsc{iii}, exploramos o aprendizado de máquina quântico \textsc{(qml)}, com as mesmas subseções da seção anterior; na Seção \textsc{iv}, fazemos uma análise comparativa e integração das duas tecnologias; na Seção \textsc{v}, propomos um projeto prático que conecta as duas tecnologias; e finalmente, na Seção \textsc{vi}, apresentamos nossas conclusões.
 
-\section{Quimica quântica computacional para detecção de CO$_2$ }
+\section{Quimica quântica computacional para detecção de \ce{CO2} }
 
-Bui et al. \cite{bui2018ccs} nos fornecem uma visão geral da importäncia da captura de CO$_2$ no cenário atual de mudanças climáticas e aquecimento global:
+Bui et al. \cite{bui2018ccs} nos fornecem uma visão geral da importäncia da captura de \ce{CO2} no cenário atual de mudanças climáticas e aquecimento global:
 
 \begin{quotation}  
-A captura e o armazenamento de carbono \textsc{(ccs)} são amplamente reconhecidos como tendo potencial para desempenhar um papel fundamental no cumprimento das metas de combate às mudanças climáticas, no fornecimento de calor e eletricidade com baixas emissões de carbono, na descarbonização da indústria e, mais recentemente, na remoção líquida de CO$_2$ da atmosfera. No entanto, apesar desse amplo consenso e de sua maturidade técnica, a \textsc{ccs} ainda não foi implantada em escala compatível com as ambições expressas há uma década. Assim, neste artigo, revisamos o estado da arte da captura, do transporte, da utilização e do armazenamento de CO$_2$ sob uma perspectiva multiescalar, abrangendo desde as escalas global até a molecular. À luz dos compromissos assumidos na \textsc{cop21} para limitar o aquecimento global a menos de 2~$^\circ$C, ampliamos o escopo deste estudo para incluir as principais tecnologias de emissões negativas \textsc{(nets)}: a bioenergia com \textsc{ccs} \textsc{(beccs)} e a captura direta do ar \textsc{(dac)}. Considerando as barreiras não técnicas à implantação da \textsc{ccs}, refletimos sobre a experiência recente do programa de comercialização de \textsc{ccs} do Reino Unido e analisamos os obstáculos comerciais e políticos à sua implantação em larga escala. Em todas essas áreas, nosso foco é identificar e expor com clareza os principais desafios de pesquisa que poderiam ser abordados de forma proveitosa na próxima década.
+A captura e o armazenamento de carbono \textsc{(ccs)} são amplamente reconhecidos como tendo potencial para desempenhar um papel fundamental no cumprimento das metas de combate às mudanças climáticas, no fornecimento de calor e eletricidade com baixas emissões de carbono, na descarbonização da indústria e, mais recentemente, na remoção líquida de \ce{CO2} da atmosfera. No entanto, apesar desse amplo consenso e de sua maturidade técnica, a \textsc{ccs} ainda não foi implantada em escala compatível com as ambições expressas há uma década. Assim, neste artigo, revisamos o estado da arte da captura, do transporte, da utilização e do armazenamento de \ce{CO2} sob uma perspectiva multiescalar, abrangendo desde as escalas global até a molecular. À luz dos compromissos assumidos na \textsc{cop21} para limitar o aquecimento global a menos de 2~$^\circ$C, ampliamos o escopo deste estudo para incluir as principais tecnologias de emissões negativas \textsc{(nets)}: a bioenergia com \textsc{ccs} \textsc{(beccs)} e a captura direta do ar \textsc{(dac)}. Considerando as barreiras não técnicas à implantação da \textsc{ccs}, refletimos sobre a experiência recente do programa de comercialização de \textsc{ccs} do Reino Unido e analisamos os obstáculos comerciais e políticos à sua implantação em larga escala. Em todas essas áreas, nosso foco é identificar e expor com clareza os principais desafios de pesquisa que poderiam ser abordados de forma proveitosa na próxima década.
 \end{quotation}
-
-
 
 \subsection{Fundamentos físicos}
 
+\subsubsection{Pesquisa em \textsc{cce}}
+\textsc{ccs} é uma tecnologia fundamental para o controle de emissão de carbono na atmosfera causada por processos industriais. Contribui para reduzir as emissões de gás carbônico na geração de energia e calor, reduz emissões de processos industriais, e em alguns casos até causa emissão negativa, que é um pré-requisito para manter o nível de aquecimento global nos limites estabelecidos pela \textsc{cop21}\cite{bui2018ccs}. Controlar as emissões da indústria é a parte difícil:
+
+\begin{itemize}
+  \item A indústria produz 25\% das emissões de \ce{CO2}, e os setores que mais emitem são ferro e aço, cimento e refinarias.
+  \item A indústria do aço emite 31\% das emissões - 1.8 tonelada de \ce{CO2} por tonelada de aço cru. 
+  \item O cimento causa mais de 5\% das emissões de \ce{CO2}, sendo que 60\% disso vem da calcinação do calcário. \cite{bui2018ccs}
+\end{itemize}
+
+Infelizmente a aplicação de \textsc{ccs} está muito aquém do necessário para controlar a emissão de \ce{CO2} de acordo com os níveis estabelecidos pela \textsc{cop21}. Cenários que prevêem o aumento de temperatura de \qty{1.5}{\degreeCelsius} precisam de 450 a 1000 Gt de emissões negativas acumuladas até o ano 2100. Sem a tecnologia \textsc{ccs}, as simulações de aquecimento global correntes não conseguem enxergar um aquecimento abaixo de \qty{2}{\degreeCelsius} \cite{bui2018ccs}.
+
+A pesquisa em \textsc{ccs} ganhou velocidade no começo dos anos 2000. O relatório do \textsc{ipcc} em 2001 só dedicou um parágrafo à tecnologia, mas em 2005 o mesmo \textsc{ipcc} dedicou um relatório especial à tecnologia com 443 páginas. Alguns projetos industriais foram implementados com sucesso em usinas de carvão como Boundary Dam no Canadá, Petra Nova nos Estados Unidos e na Algéria. A Inglaterra dedicou um programa para a adoção da tecnologia em 2007, mas não prosperou. A União Européia planejou 12 projetos de \textsc{ccs} para 2015 com fundos do \textsc{eepr} e \textsc{ner300} mas nenhum foi concluído. A Noruega abandonou seu projeto em 2013 após um investimento de 1 bilhão de dólares. Em 2018 havia 37 projetos no mundo, com 17 operando e quatro em construção. \textsc{ccs} ainda é considerada uma "tecnologia órfã", sem muito apoio ou contradição \cite{bui2018ccs}.
+
+\begin{table}[]
+  \centering
+  \caption{Tecnologias utilizadas em \textsc{ccs} \cite{bui2018ccs}}
+  \label{tab:wrapped}
+  \begin{tabularx}{\columnwidth}{X X c X}
+    \toprule
+    Tecnologia & Descrição & \textsc{trl} & Aplicação \\
+    \midrule
+    Absorção por aminos (pós-combustão) & Um amino líquido absorve o \ce{CO2} & 9 & Gás natural \\  
+    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
+    Membranas poliméricas & Filmes de polímeros separam o \ce{CO2} & 7 & \\
+    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
+    Combustão combustível + oxigênio & Queima do combustível com \ce{O2} puro para converter o gás resultante em quase 100\% \ce{CO2} & 7 & Carvão \\
+    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
+    Adsorventes sólidos & \ce{CO2} gruda em um sólido e é liberado por mudanças de pressão ou temperatura & 5 &  \\
+    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
+    Ciclo de calcinação & CaO captura \ce{CO2} como \ce{CaCO3}, depois é aquecido para liberar \ce{CO2}. & 6 & Cimento \\
+    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
+    Ciclo de combustão química & Um óxido metálico carrega o oxigênio para o combustível, sendo que o \ce{CO2} nunca se mistura ao ar & & \\
+    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
+    Pré-combustão (SEWGS, reatores de membrana) & Converte combustível em H2 + \ce{CO2} e remove o \ce{CO2} antes da queima & 5 & \\
+    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
+    Membranas inorgânicas densas & Cerâmicas condutoras de íons ou carbonato fundido & 3 & \\
+    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
+    Líquidos iônicos & Sais projetados que ligam \ce{CO2} & & \\
+    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
+    Captura de cimento & Rotas com aminas, ciclo de calcinação e combustão com oxigênio puro & 6 & \\
+    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
+    \textsc{beccs} & Queima ou fermenta biomassa e captura o \ce{CO2}, resultando em emissões líquidas negativas & 9 & \\
+    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
+    Captura direta do ar & Bases fortes ou sorventes retiram o \ce{CO2} do ar ambiente & & \\
+    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
+    Transporte e armazenamento & Dutos, navios, aquíferos salinos e recuperação avançada de petróleo & 9 & \\
+    % \bottomrule
+  \end{tabularx}
+  \label{tab:tecnologias_de_ccs}
+\end{table}
+
+As tecnologias listadas na tabela \ref{tab:tecnologias_de_ccs} são descritas pelas equações:
+
+% --- Amine absorption (post-combustion), Bui et al. eqs. 1, 2, 13, 14 ---
+% Carbamate formation (primary/secondary amines)
+\begin{itemize}
+\item Absorção de aminos pós-combustão \cite{bui2018ccs} (equações 1, 2, 13, 14):
+\begin{itemize}
+\item Formação do carbamato (aminos primário e secundário): 
+\begin{equation}
+  \ce{CO2 + 2 R1R2NH <=> R1R2NCOO^- + R1R2NH2^+}
+  \tag{1}
+\end{equation}
+\item Formação do bicarbonato (amino terciário):
+\begin{equation}
+  \ce{CO2 + R1R2NR3 + H2O <=> HCO3^- + R1R2NHR3^+}
+  \tag{2}
+\end{equation}
+\item Rota do carbamato:
+\begin{equation}
+  \ce{CO2 + 2 HOCH2CH2NH2 <=> HOCH2CH2NHCOO^- + HOCH2CH2NH3^+}
+  \tag{13}
+\end{equation}
+\item Rota do bicarbonato:
+\begin{equation}
+  \ce{CO2 + HOCH2CH2NH2 + H2O <=> HCO3^- + HOCH2CH2NH3^+}
+  \tag{14}
+\end{equation}
+\end{itemize}
+\item Ciclo da calcinação, \cite{bui2018ccs} (equações 3 e 4):
+
+\begin{equation}
+  \ce{CaO + CO2 <=> CaCO3}
+  \qquad \Delta H = -178~\mathrm{kJ\,mol^{-1}}
+  \tag{3}
+\end{equation}
+
+\begin{equation}
+  \ce{CaO + H2O <=> Ca(OH)2}
+  \qquad \Delta H = -109~\mathrm{kJ\,mol^{-1}}
+  \tag{4}
+\end{equation}
+
+\item Ciclo de combustão química, \cite{bui2018ccs} (equações 7 e 8):
+
+\begin{equation}
+  \ce{C + H2O -> CO + H2}
+  \tag{7}
+\end{equation}
+
+\begin{equation}
+  \ce{CO + H2 + 2 MeO -> H2O + CO2 + 2 Me}
+  \tag{8}
+\end{equation}
+
+\item Reator de ar:
+
+\begin{equation}
+  \ce{2 Me + O2 -> 2 MeO}
+\end{equation}
+
+\item Membrana de carbonato, \cite{bui2018ccs} (equação 11):
+
+\begin{equation}
+  \ce{CO2 + O^{2-} -> CO3^{2-}}
+  \tag{11}
+\end{equation}
+
+\item Captura direta do ar:
+
+\begin{align}
+  \ce{CO2 + 2 NaOH &-> Na2CO3 + H2O} \\
+  \ce{Na2CO3 + Ca(OH)2 &-> 2 NaOH + CaCO3} \\
+  \ce{CaCO3 &-> CaO + CO2}
+\end{align}
+
+\begin{equation}
+  J_{\ce{CO2}} = c_i \, k_l \, E
+  \tag{20}
+\end{equation}
+
+\end{itemize}
+
+\subsubsection{Uso da computação clássica}
+
+\subsubsection{Uso da computação quântica}
+
+\subsection{Fenômenos quânticos observados}
+
 \subsection{Estado da arte}
+
+
 
 \subsection{Requisitos técnicos}
 

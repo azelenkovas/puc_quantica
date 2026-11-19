@@ -1,0 +1,10 @@
+the paper instructions mention a "contextualization of the second quantum revolution", are there any papers or articles referencing this?
+
+give me a bibtex for the third article and two paragraphs linking the second revolution to papers 2 (Deutsch) and 3 (Acin)
+
+can you suggest a few scientific articles that describe the problerm of capturing CO2 and its applications in the industry, and how classical computing is used and how quantum computing can be helpful?
+
+give me the bibtex entires for the articles Bui, Boyd et al., Rocca et al.
+
+can I get a bibtex for the Buchner article?
+
