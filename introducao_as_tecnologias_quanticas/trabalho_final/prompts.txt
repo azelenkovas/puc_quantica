@@ -8,3 +8,6 @@ give me the bibtex entires for the articles Bui, Boyd et al., Rocca et al.
 
 can I get a bibtex for the Buchner article?
 
+convert all equations in Bui into latex mhchem
+
+boyd, barroca, von Burg, Rocca, Ho

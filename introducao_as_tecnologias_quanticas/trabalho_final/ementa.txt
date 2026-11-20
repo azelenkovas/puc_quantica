@@ -1,0 +1,48 @@
+Unidade 1 — A Segunda Revolução Quântica: Fundamentos e Motivação
+• Contexto histórico: da primeira à segunda revolução quântica
+• Recursos quânticos fundamentais: superposição, interferência e emaranhamento
+• Bits vs. qubits: representação e notação de Dirac (visão intuitiva)
+• Panorama das tecnologias quânticas: computação, comunicação, sensoriamento e simulação
+• Demonstração: primeiro circuito quântico no Qskit
+
+Unidade 2 — Fundamentos Matemáticos da Mecânica Quântica
+• Experimento de dupla fenda: interferência, dualidade onda-partícula e o papel da medição
+• Estatística e probabilidade: espaço amostral, distribuições, valor esperado e frequência
+relativa em medições repetidas (shots)
+• Trigonometria e números complexos: ângulos, fase, forma polar e fórmula de Euler
+• Álgebra linear: vetores em espaços complexos, produto interno, bases ortonormais,
+matrizes e operadores unitários
+• Estado quântico: vetor de estado, superposição como combinação linear e representação
+na esfera de Bloch
+• Regra de Born: amplitudes de probabilidade, normalização e previsão estatística dos
+resultados de medição
+• Demonstração: verificação experimental da regra de Born por meio de histogramas de
+medição no IBM Quantum Composer
+
+Unidade 3 — Computação Quântica: Modelos, Circuitos e Hardware
+• Portas lógicas quânticas: Hadamard, CNOT, Pauli, Toffoli e universalidade
+• Circuitos quânticos: construção, leitura e interpretação de resultados
+• Era NISQ: características, limitações e estratégias de mitigação de erros
+• Algoritmo estudado: gerador quântico de números aleatórios (QRNG) — superposição uniforme via porta Hadamard, medição na base computacional e extração de bits aleatórios
+• Demonstração: implementação do QRNG em Qiskit, com execução em simulador e em hardware real e análise estatística da distribuição dos bits gerados
+
+Unidade 4 — Programação Quântica: Ferramentas e Primeiros Algoritmos
+• Ecossistema de SDKs: Qiskit, Cirq, PennyLane, Amazon Braket — visão comparativa
+• Estrutura do Qiskit: núcleo (qiskit), simulação (Qiskit Aer) e execução em nuvem (Qiskit IBM Runtime)
+• Construção de circuitos programáticos: registradores, portas parametrizadas, medições
+• Simulação local vs. execução em hardware real (IBM Quantum)
+• Algoritmos elementares: teleporte quântico e codificação superdensa
+
+Unidade 5 — Comunicação Quântica e Criptografia
+• Distribuição quântica de chaves (QKD): protocolos BB84 e E91
+• Teleporte quântico como recurso de comunicação
+• Repetidores quânticos e redes quânticas: desafios e arquiteturas
+• Internet quântica: visão de futuro e iniciativas globais
+• Implicações para a criptografia clássica: ameaças e criptografia pós-quântica
+
+Unidade 6 — Sensoriamento, Metrologia e Simulação Quântica
+• Sensoriamento quântico: princípios, limites quânticos de precisão e aplicações
+• Metrologia quântica: relógios atômicos, magnetômetros, gravímetros
+• Simulação quântica: analógica vs. digital; aplicações em química e ciência de materiais
+• Casos de uso em indústria, saúde, defesa e ciência básica
+• Vantagem quântica: o que já foi demonstrado e o que ainda é promessa

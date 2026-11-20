@@ -1,8 +1,8 @@
-\documentclass[journa,onecolumn]{IEEEtran}
+\documentclass[journal]{IEEEtran}
 % Use [conference] instead of [journal] if you are submitting to a conference.
 
 % 1. Encoding and language support (for pdfLaTeX)
-\usepackage[margin=1.2in]{geometry}
+% \usepackage[margin=1.2in]{geometry}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[portuguese]{babel}
@@ -72,7 +72,7 @@ O objetivo deste artigo é explorar as similaridades entre a química quântica 
 
 O artigo está estruturado da seguinte forma: na Seção \textsc{ii}, exploramos a química quântica computacional para detecção de \ce{CO2}: fundamentos físicos, estado da arte, requisitos técnicos e conexão com a ementa; na Seção \textsc{iii}, exploramos o aprendizado de máquina quântico \textsc{(qml)}, com as mesmas subseções da seção anterior; na Seção \textsc{iv}, fazemos uma análise comparativa e integração das duas tecnologias; na Seção \textsc{v}, propomos um projeto prático que conecta as duas tecnologias; e finalmente, na Seção \textsc{vi}, apresentamos nossas conclusões.
 
-\section{Quimica quântica computacional para detecção de \ce{CO2} }
+\section{Quimica quântica computacional para captura de \ce{CO2} }
 
 Bui et al. \cite{bui2018ccs} nos fornecem uma visão geral da importäncia da captura de \ce{CO2} no cenário atual de mudanças climáticas e aquecimento global:
 
@@ -137,45 +137,53 @@ As tecnologias listadas na tabela \ref{tab:tecnologias_de_ccs} são descritas pe
 
 % --- Amine absorption (post-combustion), Bui et al. eqs. 1, 2, 13, 14 ---
 % Carbamate formation (primary/secondary amines)
-\begin{itemize}
-\item Absorção de aminos pós-combustão \cite{bui2018ccs} (equações 1, 2, 13, 14):
-\begin{itemize}
-\item Formação do carbamato (aminos primário e secundário): 
+Absorção de aminos pós-combustão \cite{bui2018ccs} (equações 1, 2, 13, 14):
+
+Formação do carbamato (aminos primário e secundário): 
 \begin{equation}
   \ce{CO2 + 2 R1R2NH <=> R1R2NCOO^- + R1R2NH2^+}
   \tag{1}
 \end{equation}
-\item Formação do bicarbonato (amino terciário):
+
+Formação do bicarbonato (amino terciário): 
 \begin{equation}
   \ce{CO2 + R1R2NR3 + H2O <=> HCO3^- + R1R2NHR3^+}
   \tag{2}
 \end{equation}
-\item Rota do carbamato:
+
+Rota do carbamato:
 \begin{equation}
-  \ce{CO2 + 2 HOCH2CH2NH2 <=> HOCH2CH2NHCOO^- + HOCH2CH2NH3^+}
+  \begin{split}
+    \ce{CO2 + 2 HOCH2CH2NH2 <=> HOCH2CH2NHCOO^- +} \\
+    \ce{HOCH2CH2NH3^+}
+  \end{split}
   \tag{13}
 \end{equation}
-\item Rota do bicarbonato:
+
+Rota do bicarbonato:
 \begin{equation}
-  \ce{CO2 + HOCH2CH2NH2 + H2O <=> HCO3^- + HOCH2CH2NH3^+}
+  \begin{split} 
+    \ce{CO2 + HOCH2CH2NH2 + H2O <=> HCO3^- + } \\
+    \ce{HOCH2CH2NH3^+}
+  \end{split}
   \tag{14}
 \end{equation}
-\end{itemize}
-\item Ciclo da calcinação, \cite{bui2018ccs} (equações 3 e 4):
+
+Ciclo da calcinação, \cite{bui2018ccs} (equações 3 e 4):
 
 \begin{equation}
   \ce{CaO + CO2 <=> CaCO3}
-  \qquad \Delta H = -178~\mathrm{kJ\,mol^{-1}}
+  \quad \Delta H = -178~\mathrm{kJ\,mol^{-1}}
   \tag{3}
 \end{equation}
 
 \begin{equation}
   \ce{CaO + H2O <=> Ca(OH)2}
-  \qquad \Delta H = -109~\mathrm{kJ\,mol^{-1}}
+  \quad \Delta H = -109~\mathrm{kJ\,mol^{-1}}
   \tag{4}
 \end{equation}
 
-\item Ciclo de combustão química, \cite{bui2018ccs} (equações 7 e 8):
+Ciclo de combustão química, \cite{bui2018ccs} (equações 7 e 8):
 
 \begin{equation}
   \ce{C + H2O -> CO + H2}
@@ -187,20 +195,20 @@ As tecnologias listadas na tabela \ref{tab:tecnologias_de_ccs} são descritas pe
   \tag{8}
 \end{equation}
 
-\item Reator de ar:
+Reator de ar:
 
 \begin{equation}
   \ce{2 Me + O2 -> 2 MeO}
 \end{equation}
 
-\item Membrana de carbonato, \cite{bui2018ccs} (equação 11):
+Membrana de carbonato, \cite{bui2018ccs} (equação 11):
 
 \begin{equation}
   \ce{CO2 + O^{2-} -> CO3^{2-}}
   \tag{11}
 \end{equation}
 
-\item Captura direta do ar:
+Captura direta do ar:
 
 \begin{align}
   \ce{CO2 + 2 NaOH &-> Na2CO3 + H2O} \\
@@ -213,22 +221,128 @@ As tecnologias listadas na tabela \ref{tab:tecnologias_de_ccs} são descritas pe
   \tag{20}
 \end{equation}
 
+
+\subsubsection{Uso da computação clássica em \textsc{ccs}}
+
+Um exemplo de uso da computação clássica no problema de captura de \ce{CO2} é o trabalho feito em Boyd et al. \cite{boyd2019mof}. Gás proveniente de usinas de eletricidade e fábricas é constituído em sua maioria de nitrogênio, com cerca de 15\% de \ce{CO2} e vapor de água. As \emph{estruturas metalorgânicas} (\textsc{mof}) são uma tecnologia promissora para captura de \ce{CO2} porque seus poros podem ser calibrados, mas Infelizmente a água compromete a maioria dos poros. Muitos \textsc{mof}s otimizados para separarem \ce{CO2} de \ce{N2} não tem uma boa performace no gás resultante porque a água compete com o \ce{CO2} na área de absorção e o material perde a seletividade. Secar o gás antes de processá-lo para \ce{CO2} é um processo muito caro, então o \textsc{mof} tem que tolerar o vapor de água. Algumas soluções foram tentadas anteriormente com a estratégia tradicional de utilizar aminos para a filtragem de \ce{CO2}, mas isso aumenta muito o custo. O problema, no final, é tentar criar um \textsc{mof} que consiga segurar o \ce{CO2} mas não a água.
+
+O estudo em \cite{boyd2019mof} foi inspirado no processo farmacológico onde uma molécula hóspede é conhecida e se procura uma molécula anfitriã de forma que a segunda se junte à primeira. A molécula anfitriã encontrada não precisa ser uma molécula inteira, mas um "formato de bolso" químico, e o mesmo "bolso" pode ser incluído em diferentes materiais. O processo teve sete fases:
+
+\begin{enumerate}
+  \item Criação de uma biblioteca virtual: os autores construíram cerca de 325000 \textsc{mof}s hipotéticos com o algoritmo Construtor Cristalino Baseado em Topologia (ToBaCCO) \cite{colon2017topologically}, que monta estruturas a partir de unidades de construção de metais, ligações orgânicas e grupos funcionais de acordo com a Topologia de Rede. 
+  \item Triagem em condições de gás seco: simulações de Monte Carlo computaram a absorcão do \ce{CO2} e do \ce{N2} 15:85 \ce{CO2}/\ce{N2} a 1 bar de pressão e temperatura ambiente para a captur, e regeneração a 363 Kelvin e 0.1 bar.
+  \item Filtro: Cerca de 8.325 materiais excederam uma capacidade de trabalho de 2 mmol/g e uma seletividade de  \ce{CO2}/ \ce{N2} igual a 50, valor que, segundo os autores, supera a zeólita 13X em condições secas.
+  \item Extração dos sítios de ligação: Os 8.325 melhores materiais produziram 106.680 sítios de ligação de  \ce{CO2}, identificados por meio de um localizador automático de sítios de ligação. Características químicas comuns foram encontradas por meio da detecção de cliques máximos, um algoritmo de grafos. Surgiram três classes de adsorfores:
+  \begin{itemize}
+    \item A1: anéis aromáticos paralelos (~31\% dos sítios), com baixa afinidade pela água.
+    \item A2: pontes metal-oxigênio-metal (~32\%).
+    \item A3: sítios metálicos expostos (~21\%).
+  \end{itemize}
+    Os dois últimos tipos apresentam maior afinidade pela água.
+  \item Adição de água à simulação: Cerca de 75\% dos materiais previstos mantiveram sua seletividade inalterada na presença de água em condições de gases de combustão. Os materiais resistentes à água devem essa característica à forma dos poros, que dificulta a formação de redes de ligações de hidrogênio, e não apenas ao adsorfor.
+  \item Escolha de uma estrutura viável de fabricação: Os autores selecionaram a topologia frz, que possui ligantes tetracarboxilados em hastes unidimensionais metal-oxigênio. Uma versão com índio já era conhecida por sua estabilidade estrutural. As simulações previram que um espaçamento ideal entre anéis aromáticos de 6,5 a 7,0 Å poderia ser alcançado substituindo \ce{IN}(III) por \ce{AL}(III). O alumínio é abundante e forma ligações fortes, o que contribui para a estabilidade térmica e na presença de água.
+  \item Verificação da ligação por \textsc{dft}: Para o adsorfor A1, o \ce{CO2} se liga com uma energia de -10,2 kcal/mol. Essa ligação é 2,7 kcal/mol mais forte do que com  \ce{N2} e 1,5 kcal/mol mais forte do que com \ce{H20}. Os anéis aromáticos entram em contato com os três átomos do  \ce{CO2}, enquanto a água não possui parceiros de ligação de hidrogênio nessa cavidade.
+\end{enumerate}
+
+Em seguida, houve a síntese de duas \textsc{mof}s: \textsc{al-pmof} (a partir do ligante \textsc{tcpp}) e Al-Pyr\textsc{MOF} (a partir do ligante \textsc{TBAP}y).
+
+Os resultados:
+\begin{itemize}
+\item Estabilidade: Ambas as MOFs mantiveram sua cristalinidade após ativação, após sete dias em água líquida e após três horas em vapor de ácido nítrico. Seus parâmetros experimentais de célula concordaram bem com as previsões.
+
+\item As simulações correspondem aos experimentos: As isotermas medidas de  \ce{CO2} e  \ce{N2} concordaram com as simuladas. A difração de raios X in situ mostrou que o  \ce{CO2} fica localizado entre os núcleos de porfirina da Al-PMOF, ou seja, no adsorfor, exatamente onde o modelo havia previsto.
+
+\item A água não interfere no sítio de ligação: A \textsc{RMN} de 13C no estado sólido não mostrou alteração no deslocamento químico dos átomos do adsorfor na presença de água.
+
+\item Testes de ruptura com uma mistura de 85/15  \ce{N2}/ \ce{CO2} a 313 K e 1 bar, com umidade de 0\% e 85\%:
+\begin{itemize}
+\item A umidade teve efeito mínimo na capacidade de captura da Al-\textsc{pmof}.
+\item A capacidade da Al-Pyr\textsc{mof} aumentou em condições úmidas.
+\item A zeólita 13X, o carvão ativado e a UiO-66-\ce{NH2} funcionalizada com amino ficaram entre as duas \textsc{mof} no gás de combustão seco, mas tiveram desempenho consideravelmente reduzido quando úmidas.
+\item Em gases de combustão úmidos, a Al-PMOF apresentou desempenho superior ao da zeólita 13X e do carvão ativado.
+\end{itemize}
+\item Durabilidade: Ciclos repetidos não degradaram nenhuma das duas MOFs nem alteraram seu desempenho de separação.
 \end{itemize}
 
-\subsubsection{Uso da computação clássica}
+Conclusões e limitações:
+\begin{itemize}
+\item Os adsorfores, que são motivos de sítios de ligação e não materiais completos, representam um alvo sintético prático. Espera-se que o método possa ser ampliado para separações de gases mais difíceis. São necessários testes em ambiente industrial, além da consideração de todo o processo de captura, incluindo o destino do  \ce{CO2}.
+\item As MOFs sintetizadas não apresentam as maiores capacidades de trabalho já reportadas para MOFs. A vantagem é a tolerância à água, e não a capacidade bruta.
+\item Apenas dois materiais foram produzidos e testados, de modo que a precisão da simulação foi confirmada para esses dois casos, e não para toda a biblioteca.
+\end{itemize}
 
 \subsubsection{Uso da computação quântica}
 
+A abordagem clássica de Boyd et al. \cite{boyd2019mof} é poderosa devido à sua escala, mas sua precisão é limitada pela física utilizada para descrever a maneira como o \ce{CO2} se liga com os outros materiais. A triagem de centenas de milhares de \textsc{mof}s só é viável com simulações de Monte Carlo e campos de força. Esses métodos descrevem a interação entre a estrutura e a molécula hospedeira por meio de potenciais empíricos fixos, enquanto a mecânica quântica \textsc{(dft)} é aplicada apenas posteriormente para refinar alguns sítios de ligação promissores. Mesmo a \textsc{(dft)} é uma aproximação: ela substitui o verdadeiro problema de muitos elétrons por um funcional de troca e correlação aproximado. As margens que determinam o desempenho são pequenas. No adsorfor de Boyd, o \ce{CO2} é favorecido em relação à água por apenas 1,5 kcal/mol, valor próximo ao limite de 1 kcal/mol considerado preciso em química. Nesse contexto, a escolha da aproximação pode alterar o resultado. Para a Fe-\textsc{mof}-74, Rocca et al. \cite{rocca2026mof} observaram que diferentes funcionais de \textsc{dft} fornecem energias de adsorção de \ce{CO2} entre 31,0 e 50,8 kJ/mol, em comparação com o valor experimental de 36,8 kJ/mol. O problema é mais severo nos sítios metálicos expostos, que correspondiam a 21\% dos sítios de ligação da biblioteca de Boyd. Nesses locais, os elétrons dos metais de transição estão fortemente correlacionados. O único método clássico sistematicamente exato é a interação de configuração completa, cujo custo cresce de forma combinatória com o tamanho do sistema, e a diagonalização exata é limitada a cerca de 18-24 orbitais.
+
+A computação quântica aborda diretamente esse gargalo. Sua vantagem está na precisão, e não na velocidade: um registro de qubits pode representar a função de onda correlacionada de muitos elétrons com um número de qubits que cresce apenas linearmente com o número de orbitais. Barroca et al. \cite{Barroca_2024} demonstram esse fluxo de trabalho em um problema relevante para a captura direta do ar: a competição entre \ce{CO2}, \ce{N2} e \ce{H2O} por um sítio metálico exposto de \ce{Mg^2+}, modelado a partir da família \textsc{mof}-74. Eles utilizaram o \textsc{vqe} para calcular curvas completas de energia potencial para cada molécula.
+
 \subsection{Fenômenos quânticos observados}
+
+Os fenômenos quânticos observados nas pesquisas de \textsc{cce} com computação quântica são os seguintes:
+
+\textbf{Correlação eletrônica}: e o fenômeno central nos quatro artigos sobre computação quântica \cite{Barroca_2024, rocca2026mof, von_Burg_2021, ho2024quantumcomputingclimateresilience}: o movimento de cada elétron depende de todos os outros. A DFT clássica o aproxima, enquanto o VQE e o QPE buscam capturá-lo de forma exata dentro de um espaço ativo. Barroca trata desse fenômeno explicitamente. Os complexos de Ru de von Burg apresentam correlação predominantemente dinâmica e pouco caráter multiconfiguracional.
+
+\textbf{Superposição de configurações eletrônicas}: o verdadeiro estado fundamental é uma superposição de muitos determinantes de Slater, e seu tamanho cresce de forma explosiva: cerca de  $1{,}2 \times 10^{7}$ determinantes para o espaço de 14 elétrons e 14 orbitais de Rocca \cite{rocca2026mof}. Um registrador quântico representa essa superposição de forma nativa. O estado inicial de von Burg, um único determinante de Hartree-Fock, tem sobreposição de 0,81-0,89 com o verdadeiro estado fundamental, o que é suficiente para que a estimativa de fase funcione \cite{von_Burg_2021}.
+
+\textbf{Emaranhamento}: está implícito, e não é discutido diretamente. Elétrons correlacionados correspondem a qubits emaranhados, criados pelas portas CNOT/CZ de cada ansatz. Barroca \cite{Barroca_2024} não discute o emaranhamento nem a superposição como mecanismos. Apresente esse ponto como argumento seu no artigo, em vez de atribuí-lo aos autores.
+
+\textbf{Magnetismo e correlação forte em sólidos} \cite{rocca2026mof}: o Fe–MOF-74 é um isolante de Mott com centros de \ce{Fe} de spin alto, ferromagnéticos dentro das cadeias e antiferromagnéticos entre elas. Os autores precisaram verificar qual estado de spin tem menor energia (singleto, tripleto ou quinteto) antes de executar os cálculos quânticos.
+
+\textbf{Medição e princípio variacional}: os resultados do VQE são estimativas estatísticas obtidas a partir de medições repetidas. Barroca \cite{Barroca_2024} usou 1.024 shots por ponto. É daí que vêm o ruído e a incerteza nos resultados obtidos em hardware.
+Decoerência e ruído. É o fator limitante em todos os resultados obtidos em hardware. A resposta de von Burg é a correção quântica de erros com o código de superfície.
+
 
 \subsection{Estado da arte}
 
+A aplicação da computação quântica ao problema da captura de \ce{CO2} está em estágio inicial, mas avança rapidamente. Os trabalhos recentes concentram-se em um ponto específico da cadeia de simulação: o cálculo preciso da energia de ligação entre o \ce{CO2} e o sítio ativo do material adsorvente, em geral um centro metálico de uma estrutura metalorgânica (MOF). A motivação é comum a todos os estudos. Otimizar esses materiais exige compreender a adsorção de \ce{CO2} em diferentes metais, o que envolve interações de muitos corpos difíceis de modelar em computadores clássicos. Hoje a pesquisa se divide em três frentes: algoritmos variacionais em hardware ruidoso (era NISQ), métodos híbridos baseados em amostragem e estimativas de recursos para computadores tolerantes a falhas.
 
+A primeira frente usa o Variational Quantum Eigensolver (VQE), um algoritmo híbrido quântico-clássico. A revisão de Ho et al. \cite{ho2024quantumcomputingclimateresilience} apresenta como caso de referência o estudo de Greene-Diniz et al. (2022). Nesse estudo, um ansatz de coupled cluster unitário (UCC) foi aplicado a qubits que representam os orbitais eletrônicos do átomo de alumínio adsorvente, com circuitos de 4, 8 e 12 qubits, cada um correspondendo a um espaço ativo diferente. Os modelos quântico e clássico de alto nível deram resultados comparáveis, com diferenças da ordem de 1 mHa nas energias de dissociação.
+
+Barroca et al. \cite{Barroca_2024}, da IBM Research, levaram essa abordagem para a captura direta do ar (DAC). Eles estudaram a família MOF-74 e, como a célula primitiva completa do Mg-MOF-74 tem 54 átomos, modelaram apenas o sítio metálico \ce{Mg2+} interagindo com \ce{CO2}, N2 ou H2O. A principal contribuição foi comparar ansätze. O qubit-ADAPT-VQE atingiu precisão equivalente à do UCCSD com circuitos muito mais rasos: 20 portas CNOT e profundidade 30, contra 1610 CNOTs e profundidade 3255 do UCCSD. Os cálculos foram executados no processador supercondutor ibmq\_montreal via Qiskit Runtime, com 1024 shots por ponto e mitigação de erros de leitura T-REx. Os resultados em hardware concordaram com Hartree-Fock e com as simulações sem ruído dentro da incerteza, mas os autores não afirmam ter atingido a precisão química. Além disso, a energia de ligação calculada para o \ce{CO2} ficou cerca de seis vezes maior que o valor experimental, o que os autores atribuem à simplificação do sistema a um único íon.
+
+A segunda frente, mais recente, supera duas limitações dos trabalhos anteriores: o uso de clusters isolados e a baixa precisão do VQE em hardware real. Rocca et al. \cite{rocca2026mof} estudaram o Fe–MOF-74, um isolante de Mott com centros de Fe de spin alto, em uma descrição periódica completa. Primeiro, mostraram a deficiência dos métodos clássicos. A DFT semilocal (PBE) prevê uma lacuna de banda de apenas 0,2 eV, ou seja, um comportamento quase metálico incorreto, e os valores de energia de adsorção variam muito conforme o funcional escolhido.
+
+Em seguida, os autores construíram um fluxo de trabalho que reduz o problema de base de ondas planas a espaços ativos de até 14 elétrons em 14 orbitais. Nesses espaços, o VQE com o ansatz QNP, executado em simulador, reproduziu o resultado FCI dentro da precisão química. No processador ibm\_torino, porém, o VQE puro errou por centenas de kJ/mol. A solução foi a diagonalização quântica baseada em amostragem (SQD): o computador quântico gera configurações eletrônicas e um computador clássico diagonaliza o Hamiltoniano no subespaço correspondente. Com recuperação autoconsistente de configurações, os erros caíram para 0,28-0,42 kJ/mol em relação ao FCI. Esse resultado confirma uma tendência mais ampla da área: a migração do VQE para arquiteturas “centradas em computação quântica”, nas quais o hardware quântico é usado apenas para a parte intrinsecamente quântica do problema.
+
+A terceira frente estima o que será necessário para obter precisão química em sistemas realistas. Von Burg et al. \cite{von_Burg_2021}  analisaram um catalisador de rutênio que converte \ce{CO2} capturado em metanol, isto é, a etapa de utilização do \ce{CO2}. O método é a estimativa de fase quântica (QPE) com qubitização de um Hamiltoniano duplamente fatorado. Para espaços ativos de 52 a 65 orbitais, o custo é de $1{,}1 \times 10^{10}$  a $4{,}6 \times 10^{10}$  portas Toffoli, com cerca de 4000 qubits lógicos. Como cada qubit lógico exige de centenas a milhares de qubits físicos no código de superfície, seriam necessários milhões de qubits físicos. Os autores estimam que, sob hipóteses realistas de médio prazo, um único cálculo levaria algumas semanas.
+
+Em conjunto, esses trabalhos mostram que a computação quântica já é capaz de executar, em hardware real, cálculos de adsorção de \ce{CO2} em modelos pequenos dos sítios ativos. Os resultados concordam com métodos clássicos de referência, mas a vantagem quântica ainda não foi demonstrada. Os principais desafios são:
+
+Ruído e precisão: os resultados em hardware ainda não atingem de forma consistente a precisão química (cerca de 1 kcal/mol, ou 4,2 kJ/mol) sem pós-processamento clássico intensivo.
+
+Tamanho do espaço ativo: os espaços usados hoje, de 4 a 14 orbitais, ainda são pequenos demais para descrever quantitativamente o material real.
+
+Dependência de conhecimento prévio: o VQE só funciona bem com bom conhecimento prévio, sobretudo um bom ansatz inicial.
+Distância até a tolerância a falhas: como a QPE está fora do alcance dos computadores atuais, o trabalho de curto prazo depende de métodos variacionais e híbridos, enquanto a precisão plena exigirá hardware com correção de erros.
+
+O estado da arte, portanto, é de validação metodológica. Os fluxos de trabalho estão prontos e testados em hardware, e sua utilidade prática depende do aumento do número de qubits e da redução das taxas de erro.
 
 \subsection{Requisitos técnicos}
 
+Os requisitos técnicos utilizados nas pesquisas foram:
+
+\textbf{Processadores supercondutores baseados em portas (IBM)}: Barroca \cite{Barroca_2024} executou os cálculos no ibmq\_montreal por meio do Qiskit Runtime, com mitigação de erros de leitura T-REx; cada curva de energia potencial levou de 5 a 8 horas. Rocca \cite{rocca2026mof} executou o SQD no ibm\_torino, com circuitos transpilados de até 592 portas CZ.
+
+\textbf{Software}: Qiskit e PySCF nos dois artigos \cite{Barroca_2024, rocca2026mof} com execução em hardware, além do simulador em GPU de Rocca. Barroca executou suas simulações em um notebook MacBook Air, sem modelo de ruído. 
+
+\textbf{Fluxos de trabalho híbridos centrados em computação quântica}: o SQD divide o trabalho: o computador quântico faz a amostragem e um computador clássico faz a diagonalização.
+
+\textbf{Arquitetura tolerante a falhas}: por enquanto, existe apenas no papel. A estimativa de von Burg \cite{von_Burg_2021} pressupõe qubits lógicos protegidos pelo código de superfície, com 10 µs por porta Toffoli lógica, o que dá cerca de um dia para cada $10^{10}$ portas Toffoli.
+
+\textbf{Quantum annealing}: aparece apenas na revisão de Ho \cite{ho2024quantumcomputingclimateresilience}, aplicado à otimização da mistura de biomassa, em que um método de recozimento chegou cerca de 9\% mais perto do mínimo verdadeiro do que um solver clássico. Não é usado para química.
+
 \subsection{Conexão com a ementa}
 
+Os quatro artigos citados \cite{Barroca_2024, rocca2026mof, von_Burg_2021, ho2024quantumcomputingclimateresilience} se relacionam principalmente com os conteúdos de computação e simulação quântica da disciplina. Na Unidade 1, todos ilustram a segunda revolução quântica: em vez de apenas explicar a química do \ce{CO2}, usam sistemas quânticos controlados para calculá-la. Os recursos quânticos fundamentais aparecem de forma direta. A superposição representa o estado fundamental de uma molécula como combinação de muitos determinantes de Slater (cerca de $1{,}2 \times 10^{7}$ no espaço ativo de Rocca). O emaranhamento, criado pelas portas CNOT e CZ dos circuitos, representa a correlação entre elétrons. A interferência é o mecanismo da estimativa de fase quântica (QPE) analisada por von Burg. Os trabalhos também se enquadram nos pilares de computação e simulação do panorama das tecnologias quânticas, e os dois estudos executados em hardware (Barroca e Rocca) usam o Qiskit.
+
+Na Unidade 2, a relação mais forte é com estatística e álgebra linear. No VQE, a energia da molécula é um valor esperado estimado por medições repetidas: Barroca usou 1.024 shots por ponto e Rocca amostrou cerca de $10^{5}$ bitstrings por execução. O Hamiltoniano molecular é uma matriz hermitiana cujo menor autovalor é a energia do estado fundamental, e os ansätze são operadores unitários. O método SQD de Rocca aplica diretamente a regra de Born, usando a distribuição de probabilidade das medições para escolher as configurações eletrônicas a diagonalizar. A fase e a fórmula de Euler aparecem na QPE, que extrai a energia a partir da fase da evolução temporal.
+
+Nas Unidades 3 e 4, os artigos tratam de portas, circuitos e hardware reais. O número de portas CNOT mede o custo dos circuitos de Barroca: 20 no qubit-ADAPT-VQE contra 1.610 no UCCSD. Já o custo dos algoritmos tolerantes a falhas de von Burg é medido em portas Toffoli, da ordem de  $10^{10}$. A era NISQ é o contexto comum. Barroca usa a mitigação de erros de leitura T-REx, Rocca corrige o ruído com recuperação de configurações, e Ho observa que a QPE ainda está fora do alcance dos computadores atuais. Do ponto de vista da programação, o VQE é um circuito de portas parametrizadas otimizado classicamente. Os autores comparam a simulação local com a execução nos processadores ibmq\_montreal e ibm\_torino via Qiskit Runtime, o que mostra o efeito do ruído.
+
+A Unidade 6 concentra a relação mais direta, pois a simulação quântica digital aplicada à química e à ciência de materiais é o tema central dos quatro artigos. Eles tratam de um problema industrial, a captura de carbono, e envolvem empresas como IBM, Microsoft e TotalEnergies. Os artigos também respondem à questão da vantagem quântica. Já foi demonstrado que cálculos de adsorção de \ce{CO2} executados em hardware real concordam com métodos clássicos. A precisão química em sistemas realistas, porém, ainda é uma promessa, que exigirá milhares de qubits lógicos.
+
+Por outro lado, os artigos não se relacionam com a Unidade 5 (distribuição quântica de chaves, teleporte, redes e criptografia), nem com o sensoriamento e a metrologia quânticos, nem com tópicos mais introdutórios como o experimento de dupla fenda e o gerador quântico de números aleatórios. Em síntese, os trabalhos aplicam sobretudo os conteúdos de estado quântico e medição, de circuitos e hardware NISQ, de programação em Qiskit e de simulação quântica.
 
 \section{Aprendizado de máquina quântico \textsc{(qml)}}
 
