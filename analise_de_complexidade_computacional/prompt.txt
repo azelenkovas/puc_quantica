@@ -1,0 +1,37 @@
+Preciso criar um trabalho para um curso de certificação em computação quântica. O assunto é o algoritmo de Simon.
+
+O trabalho é em grupo e deverá ser apresentado por cinco pessoas. Eu quero gerar uma apresentação em slides utilizando LaTeX e a biblioteca beamer. Também quero gerar um texto com o roteiro da apresentação dividido em pessoas de acordo com a divisão de seções descrita abaixo.
+
+O trabalho deve ser dividido nas seguintes seções:
+
+1 - Histórico (autor(es), data de publicação, motivação)
+2 - Funcionamento e aplicações práticas
+3 - Pseudocódigo do algoritmo/solução (caso exista) e análise de complexidade (melhor caso, pior caso e caso médio)
+4 -  Desempenho, em comparação com outras soluções para o mesmo problema (inclusive da computação clássica)
+5 - Exemplos que ilustrem o seu funcionamento
+6 - Referências bibliográficas 
+
+Na seção "2 - Funcionamento e aplicações práticas", eu quero que se explique de forma bem didática:
+- operador XOR
+- a função do problema de Simon, descrita em texto e com figuras: entra uma série de bits, sai outra série de bits e a propriedade da chave
+- a definição formal do problema de Simon
+
+Na seção "3 - Pseudocódigo..." quero as seguintes explicações:
+- solução clássica: código em C
+- solução quântica:  desenvolvimento matemático a partir da transformação de Hadamard, circuito final, código em Qiskit
+
+Na seção "4 - Desempenho, em comparação...":
+- complexidade da solução clássica Omega(2^(n/2)) e explicação
+- compexidade da solução quântica  O(n) e explicação
+- tabela comparando custo de n -> custo no algoritmo clássico -> custo no algoritmo quântico 
+
+Adicione um slide no começo com o título e espaço para os nomes dos autores da apresentação.
+
+Deixo a seu cargo escolher a melhor distribuição dos slides. Para o roteiro, explique o que deve ser discutido em cada slide. Cada seção vai ser apresentada por um membro do grupo. 
+
+Uns cinco slides por autor talvez seja ideal, mas alguns assuntos podem precisar de mais.
+
+Escreva o roteiro também em Latex. 
+
+Todo o conteúdo escrito deve estar em português brasileiro.
+

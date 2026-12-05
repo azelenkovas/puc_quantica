@@ -1,0 +1,357 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{palatino}
+\usepackage[portuguese]{babel}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{quantikz}
+\usepackage{braket}
+\geometry{margin=2.5cm}
+
+
+\title{Atividades dos Slides}
+\author{André G. Zelenkovas}
+\date{\today}
+
+% Comandos para notação de Dirac (Bra-Ket)
+\begin{document}
+\maketitle
+
+\section{Exercício 1\\\textit{ITQ\_Slide1.pdf Slide 16/70}}
+
+\subsection{Três tecnologias quânticas em smartphone}
+
+Três tecnologias em um smartphone que dependem de conhecimentos da primeira revolução quântica:
+
+\begin{itemize}
+  \item \textbf{Semicondutores}: os chips de memória, processamento etc. dos smartphones contém transístores em escala microscópica onde os elétrons se movem de acordo com as teorias de mecânica quântica (elétrons de valência, condução, tunelamento.)
+  \item \textbf{\textsc{gps}}: O \textsc{gps} depende de relógios atômicos que funcionam à base do monitoramento de transições elétricas quânticas, enquanto magnetômetros e compassos podem utilizar efeitos magnéticos quânticos.
+  \item \textbf{Baterias}: a carga e descarga das baterias de lítio dependem de interações químicas e elétricas no nível quântico.
+\end{itemize}
+
+\subsection{O que se torna possível quando controlamos estados quânticos}
+
+Várias tecnologias emergiram do controle coerente de estados quânticos, por exemplo:
+
+\begin{itemize}
+  \item \textbf{Computação quântica}: uso de qubits para acelerar cálculos específicos que se beneficiam da superposição do estado quântico;
+  \item \textbf{Sensores quânticos e metrologia}: permitem a exploração e medição extremamente sensível de mudanças em um ambiente (relógios ópticos, magnetômetros e gravimetrômetros);
+  \item \textbf{Imageamento quântico}: \emph{ghost imaging}, microscopia de luz comprimida (\emph{squeezed-light microscopy}), radar quântico. Permitem a visão por meios opacos ou o exame de amostras biológicas delicadas minimizando o dano causado pela luz.   
+\end{itemize}
+
+
+\section{Exercício 2\\\textit{ITQ\_Slide1.pdf Slide 47/70}}
+
+O estado de superposição uniforme $\ket{+}$ é definido na base computacional $\{\ket{0}, \ket{1}\}$ como:
+\begin{equation}
+    \ket{+} = \frac{1}{\sqrt{2}}\left(\ket{0} + \ket{1}\right)
+\end{equation}
+
+Se medirmos $\ket{+}$ diretamente na base computacional (eixo $Z$), os resultados $0$ ou $1$ têm a mesma chance 50\%:
+\begin{equation}
+    P(0) = |\langle 0 | + \rangle|^2 = \frac{1}{2}, \qquad P(1) = |\langle 1 | + \rangle|^2 = \frac{1}{2}
+\end{equation}
+
+Para provar que $\ket{+}$ é uma superposição genuína e não uma mistura clássica, aplicamos uma segunda \textbf{porta Hadamard ($H$)} antes da medição. Como os detectores físicos operam na base $\{\ket{0}, \ket{1}\}$, a porta $H$ atua como uma rotação de base (do eixo $X$ para o eixo $Z$), tornando a fase relativa mensurável.
+
+A transformação de $H$ nos estados da base é dada por:
+\begin{align}
+    H\ket{0} &= \frac{1}{\sqrt{2}}\left(\ket{0} + \ket{1}\right) = \ket{+} \\
+    H\ket{1} &= \frac{1}{\sqrt{2}}\left(\ket{0} - \ket{1}\right) = \ket{-}
+\end{align}
+
+Aplicando $H$ ao estado $\ket{+}$, ocorre interferência entre as amplitudes de probabilidade:
+\begin{align}
+    H\ket{+} &= H \left[ \frac{1}{\sqrt{2}}\left(\ket{0} + \ket{1}\right) \right] \nonumber \\
+    &= \frac{1}{\sqrt{2}}\left(H\ket{0} + H\ket{1}\right) \nonumber \\
+    &= \frac{1}{2}\Big[ \left(\ket{0} + \ket{1}\right) + \left(\ket{0} - \ket{1}\right) \Big] \nonumber \\
+    &= \frac{1}{2}\left(2\ket{0}\right) = \ket{0}
+\end{align}
+
+Os termos em $\ket{1}$ sofrem \textbf{interferência destrutiva} e se anulam, enquanto os termos em $\ket{0}$ sofrem \textbf{interferência construtiva}. O resultado da medição torna-se determinístico: $100\%$ de probabilidade de obter $0$.
+
+
+\section{Exercício 3\\\textit{ITQ\_Slide1.pdf Slide 58/70}}
+
+Considerando o estado
+\begin{equation}
+    \ket{+} = \frac{\sqrt{3}}{2}\left(\ket{0} + \frac{1}{2}\ket{1}\right)
+\end{equation}
+
+\subsection{Verificando o estado normalizado}
+
+A soma do quadrado das amplitudes deve ser 1.
+
+\begin{equation}
+  \left|\alpha\right|^2 + \left|\beta\right|^2 = \left|\frac{\sqrt{3}}{2}^2\right| + \left|\frac{1}{2}\right|^2 = \frac{3}{4} + \frac{1}{4} = 1
+\end{equation}
+
+\subsection{Cálculo de $P(0)$}
+
+\begin{equation}
+P(0) = \left|\frac{\sqrt{3}}{2}^2\right|  = \frac{3}{4}
+\end{equation}
+
+\subsection{Cálculo de $P(1)$}
+
+\begin{equation}
+P(1) = \left|\frac{1}{2}^2\right|  = \frac{1}{4}
+\end{equation}
+
+\subsection{Resultados 0 em 1000 preparações independentes}
+
+Dada que a probabilidade é $\frac{3}{4}$, o valor esperado $E(0)$ para 1000 preparações independentes é 
+
+\begin{equation}
+  E(0) = N \times P(0) = 1000 \times \frac{3}{4} = 750
+\end{equation}
+
+\subsection{Estado após a medição}
+
+Após uma medição onde o resultado foi 0, o estado após a medição é obrigatoriamente $\ket{0}$, dado que na medição ocorre o colapso da função onda e o estado é projetado no autoestado correspondente ao valor medido (0), ou seja, $\ket{1}$ desaparece.
+
+\section{Exercício 4\\\textit{ITQ\_Slide1.pdf Slide 65/70}}
+
+\subsection{Problemas vs. áreas diretamente relacionadas}
+
+\begin{center}
+  \begin{tabular}{p{0.48\linewidth}p{0.40\linewidth}}
+  \textbf{Problemas} & \textbf{Áreas relacionadas} \\
+  \midrule
+  Estimar propriedades de uma molécula complexa & Simulação Quântica \\
+  \specialrule{0.2pt}{0.2ex}{0.2ex}
+  Distribuir uma chave secreta entre duas cidades & Comunicação Quântica \\
+  \specialrule{0.2pt}{0.2ex}{0.2ex}
+  Medir campos magnéticos extremamente pequenos & Sensoriamento Quântico \\
+  \specialrule{0.2pt}{0.2ex}{0.2ex}
+  Executar um algoritmo de busca quântica & Computação Quântica \\
+  \bottomrule
+  \end{tabular}
+\end{center}
+
+\subsection{Problemas vs. áreas diretamente relacionadas}
+
+\begin{center}
+  \begin{tabular}{p{0.34\linewidth}p{0.18\linewidth}p{0.36\linewidth}}
+  \textbf{Problemas} & \textbf{Conceitos} & \textbf{Explicação} \\
+  \midrule
+  Estimar propriedades de uma molécula complexa & \begin{tabular}[t]{@{}l@{}}Superposição\\Emaranhamento\\Fase\\Interferência\end{tabular} & Os elétrons já estão em superposição e emaranhados. Algoritmos quânticos codificam a energia da molécula na fase do estado e usam interferência para extrair o valor. \\
+  \specialrule{0.2pt}{0.2ex}{0.2ex}
+  Distribuir uma chave secreta entre duas cidades & \begin{tabular}[t]{@{}l@{}}Superposição\\Emaranhamento\end{tabular} & Depende do protocolo: BB84 usa superposição, E91 usa emaranhamento. \\
+  \specialrule{0.2pt}{0.2ex}{0.2ex}
+  Medir campos magnéticos extremamente pequenos & \begin{tabular}[t]{@{}l@{}}Superposição\\Fase\\Interferência\end{tabular} & Sensores quânticos colocam o qubit em superposição. O campo magnético altera a fase relativa entre $\ket{0}$ e $\ket{1}$, que é lida via interferência. \\
+  \specialrule{0.2pt}{0.2ex}{0.2ex}
+  Executar um algoritmo de busca quântica & \begin{tabular}[t]{@{}l@{}}Superposição\\Fase\\Interferência\end{tabular} & O algoritmo de Grover coloca todos os itens em superposição uniforme. O "oráculo" marca o item correto invertendo sua fase (sinal negativo). A difusão usa interferência construtiva para amplificar a probabilidade do item marcado (gerando emaranhamento intermediário entre os qubits). \\
+  \bottomrule
+  \end{tabular}
+\end{center}
+
+\section{Exercício 5\\\textit{ITQ\_Slide2.pdf Slide 52/63}}
+
+\subsection{(a) Aplicação da Porta $X$}
+A porta $X$ (NOT quântico) inverte os estados da base: $X\ket{0} = \ket{1}$ e $X\ket{1} = \ket{0}$.
+\begin{equation}
+    \ket{\psi'} = X\ket{\psi} = X\left(\frac{\sqrt{3}}{2}\ket{0} + \frac{1}{2}\ket{1}\right) = \frac{\sqrt{3}}{2}\ket{1} + \frac{1}{2}\ket{0} = \frac{1}{2}\ket{0} + \frac{\sqrt{3}}{2}\ket{1}
+\end{equation}
+
+As probabilidades mudaram (inverteram):
+\begin{center}
+    \begin{tabular}{lcc}
+        \textbf{Estado} & $\boldsymbol{P(0)}$ & $\boldsymbol{P(1)}$ \\
+        \midrule
+        Antes & $\left(\frac{\sqrt{3}}{2}\right)^2 = \frac{3}{4}$ & $\left(\frac{1}{2}\right)^2 = \frac{1}{4}$ \\
+        \specialrule{0.2pt}{0.2ex}{0.2ex}
+        Depois & $\left(\frac{1}{2}\right)^2 = \frac{1}{4}$ & $\left(\frac{\sqrt{3}}{2}\right)^2 = \frac{3}{4}$ \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\subsection{(b) Aplicação da Porta $Z$}
+A porta $Z$ preserva $\ket{0}$ e inverte o sinal de $\ket{1}$ ($Z\ket{0} = \ket{0}$, $Z\ket{1} = -\ket{1}$):
+\begin{equation}
+    \ket{\psi''} = Z\ket{\psi} = Z\left(\frac{\sqrt{3}}{2}\ket{0} + \frac{1}{2}\ket{1}\right) = \frac{\sqrt{3}}{2}\ket{0} - \frac{1}{2}\ket{1}
+\end{equation}
+
+\begin{itemize}
+    \item O estado mudou: $\ket{\psi''} \neq \ket{\psi}$.
+    \item As probabilidades não mudaram: $P(0) = \left|\frac{\sqrt{3}}{2}\right|^2 = \frac{3}{4}$ e $P(1) = \left|-\frac{1}{2}\right|^2 = \frac{1}{4}$.
+    \item A fase relativa entre os estados da superposição mudou (o sinal da componente $\ket{1}$ passou de positivo para negativo, equivalente a uma rotação de $\pi$ radianos no eixo $Z$ da Esfera de Bloch).
+\end{itemize}
+
+\subsection{(c) Sequência $HZH$}
+Aplicando as portas passo a passo ao estado inicial $\ket{0}$:
+\begin{align}
+    HZH\ket{0} &= HZ\left(H\ket{0}\right) = HZ\ket{+} \\
+               &= H\left(Z\frac{\ket{0} + \ket{1}}{\sqrt{2}}\right) = H\left(\frac{\ket{0} - \ket{1}}{\sqrt{2}}\right) = H\ket{-} \\
+               &= \frac{1}{\sqrt{2}}\left(H\ket{0} - H\ket{1}\right) = \frac{1}{2}\Big[\left(\ket{0} + \ket{1}\right) - \left(\ket{0} - \ket{1}\right)\Big] = \ket{1}
+\end{align}
+
+\noindent \textbf{Interpretação:} A sequência $HZH$ transformou $\ket{0}$ em $\ket{1}$ (e de forma análoga transforma $\ket{1}$ em $\ket{0}$). Portanto, a sequência $HZH$ é equivalente à \textbf{porta de Pauli $X$} ($HZH = X$).
+
+\section{Exercício 6\\\textit{ITQ\_Slide2.pdf Slide 62/63}}
+
+A transição completa é
+
+\begin{equation}
+\ket{\psi_3} = \text{CNOT}_{0,1}\,(H \otimes I)\,(I \otimes X)\,\ket{00} = \frac{\ket{01} + \ket{10}}{\sqrt{2}}
+\end{equation}
+
+\subsection{(a) Estado após o passo 1 ($I \otimes X$)}
+A porta $X$ atua no qubit 1, invertendo-o de $\ket{0}$ para $\ket{1}$:
+\begin{equation}
+    \ket{\psi_1} = (I \otimes X)\ket{00} = \ket{01}
+\end{equation}
+
+\subsection{(b) Estado após o passo 2 ($H \otimes I$)}
+A porta $H$ atua no qubit 0, levando $\ket{0}$ para $\ket{+} = \frac{1}{\sqrt{2}}(\ket{0} + \ket{1})$:
+\begin{equation}
+    \ket{\psi_2} = (H \otimes I)\ket{01} = \left[\frac{1}{\sqrt{2}}(\ket{0} + \ket{1})\right] \otimes \ket{1} = \frac{1}{\sqrt{2}}(\ket{01} + \ket{11})
+\end{equation}
+
+\subsection{(c) Estado final após a CNOT (controle: $q_0$, alvo: $q_1$)}
+A CNOT inverte o qubit 1 apenas quando o qubit 0 é $\ket{1}$ (ou seja, $\ket{11} \rightarrow \ket{10}$, enquanto $\ket{01}$ permanece inalterado):
+\begin{equation}
+    \ket{\psi_3} = \text{CNOT}_{0,1}\left[\frac{1}{\sqrt{2}}(\ket{01} + \ket{11})\right] = \frac{1}{\sqrt{2}}(\ket{01} + \ket{10})
+\end{equation}
+
+\subsection{(d) Análise do Estado Final}
+\begin{itemize}
+    \item O estado final é emaranhado: não pode ser fatorado como um produto tensorial de dois estados individuais ($\ket{\psi_3} \neq \ket{a} \otimes \ket{b}$).
+    \item O estado final também é um estado de Bell: \textbf{$\ket{\Psi^+}$}:
+    \begin{equation}
+        \ket{\Psi^+} = \frac{1}{\sqrt{2}}(\ket{01} + \ket{10})
+    \end{equation}
+\end{itemize}
+
+
+
+\section{Exercício 7\\\textit{ITQ\_Slide3.pdf Slide 32/35}}
+
+Sequência:
+
+\begin{enumerate}
+  \item Alice aplica a operação ($Z^a X^b$). \\
+  Para $ab = 11$ ($a = 1$ e $b = 1$), Alice aplica $Z^1 X^1 = ZX$ no seu qubit:
+  \[
+    (ZX \otimes I)\ket{\Phi^+}
+  \]
+
+  \item Após a aplicação, temos o estado de Bell:
+  \[
+    (ZX \otimes I)\ket{\Phi^+}
+    = \frac{ZX\ket{0}\ket{0} + ZX\ket{1}\ket{1}}{\sqrt{2}}
+    = \frac{Z\ket{1}\ket{0} + Z\ket{0}\ket{1}}{\sqrt{2}}
+    = \frac{\ket{01} - \ket{10}}{\sqrt{2}}
+    = \ket{\Psi^-}
+  \]
+
+  \item Bob aplica o circuito de Bell inverso:
+  \[
+    (H \otimes I)\,\text{CNOT}_{0,1}\ket{\Psi^-}
+    = (H \otimes I)\left(\frac{\ket{01} - \ket{11}}{\sqrt{2}}\right)
+    = \ket{11}
+  \]
+  
+  \item Bob obtém a bitstring \texttt{11}.
+\end{enumerate}
+
+
+\section{Exercício 8\\\textit{ITQ\_Slide3.pdf Slide 33/35}}
+
+\newsavebox{\correctCircuitBox}
+\sbox{\correctCircuitBox}{%
+  \begin{quantikz}
+    \lstick{$\ket{q_a}$} & \ctrl{1} & \gate{H} & \meter{} \\
+    \lstick{$\ket{q_b}$} & \targ{}  & \qw     & \meter{}
+  \end{quantikz}%
+}
+\newsavebox{\bugCircuitBox}
+\sbox{\bugCircuitBox}{%
+  \begin{quantikz}
+    \lstick{$\ket{q_a}$} & \targ{}   & \gate{H} & \meter{} \\
+    \lstick{$\ket{q_b}$} & \ctrl{-1} & \qw      & \meter{}
+  \end{quantikz}%
+}
+\begin{center}
+  \begin{tabular}{@{}c@{\hspace{2em}}c@{}}
+    \textbf{Circuito correto} & \textbf{Circuito com bug} \\
+    \usebox{\correctCircuitBox} & \usebox{\bugCircuitBox}
+  \end{tabular}
+\end{center}
+
+Na codificação superdensa, a fonte codifica dois bits clássicos $ab \in \{00, 01, 10, 11\}$ em um dos quatro estados de Bell compartilhados com o destino, utilizando a convenção $\ket{q_a q_b}$ (em que $q_a$ é o qubit da fonte e $q_b$ é o qubit do destino):
+\begin{align}
+\ket{\Phi^+} &= \frac{\ket{00} + \ket{11}}{\sqrt{2}} \quad (\text{mensagem } 00) &
+\ket{\Psi^+} &= \frac{\ket{01} + \ket{10}}{\sqrt{2}} \quad (\text{mensagem } 01) \\
+\ket{\Phi^-} &= \frac{\ket{00} - \ket{11}}{\sqrt{2}} \quad (\text{mensagem } 10) &
+\ket{\Psi^-} &= \frac{\ket{01} - \ket{10}}{\sqrt{2}} \quad (\text{mensagem } 11)
+\end{align}
+
+O circuito padrão de decodificação (Bell Inverso) aplica primeiro $\text{CNOT}_{a,b}$ (controle em $q_a$, alvo em $q_b$) e, em seguida, $H \otimes I$ (porta Hadamard em $q_a$).
+
+Com a introdução proposital do bug, a porta passa a ser $\text{CNOT}_{b,a}$ (controle em $q_b$ e alvo em $q_a$), mantendo-se a porta $H$ aplicada sobre $q_a$. O operador completo de decodificação com defeito é:
+\[
+U_{\text{bug}} = (H \otimes I)\,\text{CNOT}_{b,a}
+\]
+
+
+Os estados de Bell evoluem após a aplicação de $\text{CNOT}_{b,a}$ (que inverte $q_a$ quando $q_b = 1$) e de $H \otimes I$ (lembrando que $H\ket{0} = \frac{\ket{0}+\ket{1}}{\sqrt{2}}$ e $H\ket{1} = \frac{\ket{0}-\ket{1}}{\sqrt{2}}$) dessa forma:
+
+Estado $\ket{\Phi^+}$ (bits enviados: \texttt{00})
+
+\begin{align}
+\ket{\Phi^+} = \frac{\ket{00} + \ket{11}}{\sqrt{2}}
+&\xrightarrow{\text{CNOT}_{b,a}} \frac{\ket{00} + \ket{01}}{\sqrt{2}} = \ket{0} \otimes \left(\frac{\ket{0} + \ket{1}}{\sqrt{2}}\right) \\
+&\xrightarrow{H \otimes I} \left(\frac{\ket{0} + \ket{1}}{\sqrt{2}}\right) \otimes \left(\frac{\ket{0} + \ket{1}}{\sqrt{2}}\right) = \frac{\ket{00} + \ket{01} + \ket{10} + \ket{11}}{2}
+\end{align}
+
+Estado $\ket{\Psi^+}$ (bits enviados: \texttt{01})
+
+\begin{align}
+\ket{\Psi^+} = \frac{\ket{01} + \ket{10}}{\sqrt{2}}
+&\xrightarrow{\text{CNOT}_{b,a}} \frac{\ket{11} + \ket{10}}{\sqrt{2}} = \ket{1} \otimes \left(\frac{\ket{0} + \ket{1}}{\sqrt{2}}\right) \\
+&\xrightarrow{H \otimes I} \left(\frac{\ket{0} - \ket{1}}{\sqrt{2}}\right) \otimes \left(\frac{\ket{0} + \ket{1}}{\sqrt{2}}\right) = \frac{\ket{00} + \ket{01} - \ket{10} - \ket{11}}{2}
+\end{align}
+
+Estado $\ket{\Phi^-}$ (bits enviados: \texttt{10})
+
+\begin{align}
+\ket{\Phi^-} = \frac{\ket{00} - \ket{11}}{\sqrt{2}}
+&\xrightarrow{\text{CNOT}_{b,a}} \frac{\ket{00} - \ket{01}}{\sqrt{2}} = \ket{0} \otimes \left(\frac{\ket{0} - \ket{1}}{\sqrt{2}}\right) \\
+&\xrightarrow{H \otimes I} \left(\frac{\ket{0} + \ket{1}}{\sqrt{2}}\right) \otimes \left(\frac{\ket{0} - \ket{1}}{\sqrt{2}}\right) = \frac{\ket{00} - \ket{01} + \ket{10} - \ket{11}}{2}
+\end{align}
+
+Estado $\ket{\Psi^-}$ (bits enviados: \texttt{11})
+
+\begin{align}
+\ket{\Psi^-} = \frac{\ket{01} - \ket{10}}{\sqrt{2}}
+&\xrightarrow{\text{CNOT}_{b,a}} \frac{\ket{11} - \ket{10}}{\sqrt{2}} = \ket{1} \otimes \left(\frac{\ket{1} - \ket{0}}{\sqrt{2}}\right) = -\ket{1} \otimes \left(\frac{\ket{0} - \ket{1}}{\sqrt{2}}\right) \\
+&\xrightarrow{H \otimes I} -\left(\frac{\ket{0} - \ket{1}}{\sqrt{2}}\right) \otimes \left(\frac{\ket{0} - \ket{1}}{\sqrt{2}}\right) = \frac{-\ket{00} + \ket{01} + \ket{10} - \ket{11}}{2}
+\end{align}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\textbf{Bits} & \textbf{Estado de Bell} & \textbf{Após $\text{CNOT}_{b,a}$} & \textbf{Após $(H \otimes I)$} & \textbf{Resultado da Medição} \\
+\midrule
+\texttt{00} & $\ket{\Phi^+}$ & $\ket{0}\ket{+}$ & $\ket{+}\ket{+}$ & \texttt{00, 01, 10, 11} (25\% cada) \\
+\texttt{01} & $\ket{\Psi^+}$ & $\ket{1}\ket{+}$ & $\ket{-}\ket{+}$ & \texttt{00, 01, 10, 11} (25\% cada) \\
+\texttt{10} & $\ket{\Phi^-}$ & $\ket{0}\ket{-}$ & $\ket{+}\ket{-}$ & \texttt{00, 01, 10, 11} (25\% cada) \\
+\texttt{11} & $\ket{\Psi^-}$ & $-\ket{1}\ket{-}$ & $-\ket{-}\ket{-}$ & \texttt{00, 01, 10, 11} (25\% cada) \\
+\bottomrule
+\end{tabular}
+\caption{Estados de Bell e sua progressão no circuito com bug $\text{CNOT}_{b,a}$.}
+\end{table}
+
+Conclusões:
+\begin{itemize}
+\item A porta $\text{CNOT}_{b,a}$ desemaranha os qubits na ordem inversa, deixando o estado de paridade no qubit $q_a$ ($\ket{0}$ ou $\ket{1}$) e a superposição de fase no qubit $q_b$ ($\ket{+}$ ou $\ket{-}$).
+\item Como a porta Hadamard subsequente é aplicada em $q_a$ (que está na base computacional $\{\ket{0}, \ket{1}\}$) em vez de $q_b$ (que está na base $\{\ket{+}, \ket{-}\}$), ambos os qubits terminam em superposições equiprováveis ($\ket{\pm}\ket{\pm}$).
+\item Ao medir na base computacional, o destino obtém qualquer uma das quatro bitstrings (\texttt{00}, \texttt{01}, \texttt{10} ou \texttt{11}) com probabilidade uniforme de $25\%$, independentemente da mensagem enviada pela fonte. A capacidade de comunicação do canal cai a zero.
+\end{itemize}
+
+\end{document}
+

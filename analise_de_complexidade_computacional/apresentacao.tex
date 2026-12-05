@@ -1,0 +1,1179 @@
+% ============================================================
+%  O Algoritmo de Simon -- Apresentação (beamer)
+%  Compilar: latexmk -pdf apresentacao.tex
+% ============================================================
+\documentclass[aspectratio=169,11pt,xcolor=table]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,quantikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\input{integrantes}
+
+% ---------- Tema ----------
+\usetheme{Madrid}
+\definecolor{azulq}{RGB}{25,60,120}
+\definecolor{laranjaq}{RGB}{220,110,20}
+\definecolor{verdeq}{RGB}{30,130,70}
+\definecolor{roxoq}{RGB}{120,50,140}
+\definecolor{vermelhoq}{RGB}{190,30,45}
+\setbeamercolor{structure}{fg=azulq}
+\setbeamercolor{palette primary}{bg=azulq,fg=white}
+\setbeamercolor{palette secondary}{bg=azulq!80!black,fg=white}
+\setbeamercolor{palette tertiary}{bg=azulq!60!black,fg=white}
+\setbeamercolor{block title}{bg=azulq,fg=white}
+\setbeamercolor{block body}{bg=azulq!8}
+\setbeamercolor{block title alerted}{bg=laranjaq,fg=white}
+\setbeamercolor{block body alerted}{bg=laranjaq!10}
+\setbeamercolor{block title example}{bg=verdeq,fg=white}
+\setbeamercolor{block body example}{bg=verdeq!8}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+% ---------- Macros ----------
+\providecommand{\ket}[1]{\left|#1\right\rangle}
+\newcommand{\xor}{\oplus}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\apresentador}{}
+
+% Slide de abertura de cada seção, com o nome de quem apresenta
+\AtBeginSection[]{
+  \begin{frame}[plain]
+    \centering
+    \vfill
+    {\usebeamerfont{title}\color{azulq}\Large Seção \thesection\par}
+    \vspace{0.3cm}
+    {\usebeamerfont{title}\color{azulq}\huge\insertsectionhead\par}
+    \vspace{0.8cm}
+    {\large Apresentação: \textbf{\apresentador}\par}
+    \vfill
+  \end{frame}
+}
+
+% ---------- Listings ----------
+\lstdefinestyle{codigo}{
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{azulq}\bfseries,
+  commentstyle=\color{verdeq},
+  stringstyle=\color{vermelhoq},
+  numberstyle=\tiny\color{gray},
+  numbers=left, numbersep=6pt,
+  showstringspaces=false,
+  frame=single, rulecolor=\color{gray!40},
+  backgroundcolor=\color{gray!5},
+  breaklines=true, tabsize=4,
+  columns=fullflexible, keepspaces=true,
+  aboveskip=3pt, belowskip=3pt,
+  xleftmargin=1.5em, framexleftmargin=1.5em
+}
+\lstset{style=codigo}
+
+% ---------- Pseudocódigo em português ----------
+\floatname{algorithm}{Algoritmo}
+\algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
+\algrenewcommand\algorithmicensure{\textbf{Saída:}}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicdo{\textbf{faça}}
+\algrenewcommand\algorithmicif{\textbf{se}}
+\algrenewcommand\algorithmicthen{\textbf{então}}
+\algrenewcommand\algorithmicelse{\textbf{senão}}
+\algrenewcommand\algorithmicreturn{\textbf{retorne}}
+\algrenewcommand\algorithmicrepeat{\textbf{repita}}
+\algrenewcommand\algorithmicuntil{\textbf{até}}
+\algrenewcommand\algorithmicend{\textbf{fim}}
+\algrenewtext{EndFor}{\textbf{fim para}}
+\algrenewtext{EndIf}{\textbf{fim se}}
+
+% ---------- Título ----------
+\title[O Algoritmo de Simon]{O Algoritmo de Simon}
+\subtitle{A primeira separação exponencial entre computação clássica e quântica}
+\author[\nomegrupo]{%
+  \integranteA \quad\textbullet\quad \integranteB \quad\textbullet\quad \integranteC\\[0.15cm]
+  \integranteD \quad\textbullet\quad \integranteE}
+\institute[]{\nomecurso}
+\date[\the\day/\the\month/\the\year]{\today}
+
+\begin{document}
+
+% ============================================================
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Roteiro da apresentação}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \tableofcontents
+    \column{0.42\textwidth}
+    \begin{block}{Quem apresenta}
+      \small
+      \begin{enumerate}
+        \item \integranteA
+        \item \integranteB
+        \item \integranteC
+        \item \integranteD
+        \item[5--6.] \integranteE
+      \end{enumerate}
+    \end{block}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\renewcommand{\apresentador}{\integranteA}
+\section{Histórico}
+% ============================================================
+
+\begin{frame}{O cenário no início dos anos 1990}
+  \begin{itemize}
+    \item \textbf{1982 -- Richard Feynman}: simular sistemas quânticos em computadores
+          clássicos parece exigir recursos exponenciais. E se o computador
+          \emph{também} fosse quântico?
+    \item \textbf{1985 -- David Deutsch}: define a máquina de Turing quântica
+          universal e o primeiro algoritmo quântico (problema de Deutsch).
+    \item A grande pergunta da época:
+  \end{itemize}
+  \begin{alertblock}{Pergunta em aberto}
+    \centering
+    Existe algum problema que um computador quântico resolve
+    \textbf{exponencialmente} mais rápido do que \textbf{qualquer}
+    computador clássico -- inclusive um que use aleatoriedade?
+  \end{alertblock}
+  \begin{itemize}
+    \item Os exemplos existentes mostravam vantagem pequena, ou só contra
+          algoritmos clássicos \emph{determinísticos}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Linha do tempo}
+  \centering
+  \begin{tikzpicture}[
+      every node/.style={font=\footnotesize},
+      marco/.style={circle,fill=azulq,inner sep=2.2pt},
+      destaque/.style={circle,fill=laranjaq,inner sep=3.5pt}]
+    \draw[-{Stealth[length=3mm]},thick,azulq] (0,0) -- (14.3,0);
+    \foreach \x/\ano/\txt/\pos in {
+        0.5/1982/{Feynman:\\simulação quântica}/above,
+        2.5/1985/{Deutsch:\\MT quântica universal}/below,
+        4.5/1992/{Deutsch--Jozsa}/above,
+        6.5/1993/{Bernstein--Vazirani:\\separação superpolinomial}/below,
+        10.3/1994/{Shor:\\fatoração e log discreto}/below,
+        11.9/1996/{Grover:\\busca em $O(\sqrt{N})$}/above,
+        13.0/1997/{Simon: versão\\em periódico}/below}
+    {
+      \node[marco] at (\x,0) {};
+      \node[\pos=4pt,align=center] at (\x,0) {\textbf{\ano}\\\txt};
+    }
+    \node[destaque] at (8.5,0) {};
+    \node[above=6pt,align=center,text=laranjaq] at (8.5,0)
+      {\textbf{1994}\\\textbf{Simon}\\\textbf{(FOCS)}};
+  \end{tikzpicture}
+
+  \vspace{0.5cm}
+  \small O algoritmo de Simon aparece exatamente no ponto de virada:
+  logo antes do algoritmo de Shor.
+\end{frame}
+
+\begin{frame}{Autor e publicação}
+  \begin{columns}[c]
+    \column{0.58\textwidth}
+    \begin{itemize}
+      \item \textbf{Autor:} Daniel R. Simon\\
+            {\small cientista da computação, então na Universidade de Montreal}
+      \item \textbf{Artigo:} \emph{``On the Power of Quantum Computation''}
+      \item \textbf{Primeira publicação:} anais do \emph{35th Annual Symposium on
+            Foundations of Computer Science} (FOCS), IEEE, \textbf{novembro de 1994},
+            p.~116--123.
+      \item \textbf{Versão completa:} \emph{SIAM Journal on Computing},
+            vol.~26, n.~5, p.~1474--1483, \textbf{1997}.
+    \end{itemize}
+    \column{0.38\textwidth}
+    \begin{block}{Em uma frase}
+      Simon apresentou um problema de oráculo que um computador quântico
+      resolve com $O(n)$ consultas, enquanto qualquer algoritmo clássico
+      probabilístico precisa de $\Omega(2^{n/2})$.
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Motivação}
+  \begin{itemize}
+    \item Deutsch--Jozsa (1992): vantagem exponencial só contra algoritmos
+          clássicos \textbf{determinísticos} -- um algoritmo clássico aleatório
+          resolve com poucas consultas e erro pequeno.
+    \item Bernstein--Vazirani (1993): separação, mas \textbf{superpolinomial},
+          obtida com uma construção recursiva complicada.
+    \item Simon queria um exemplo \textbf{simples} e \textbf{exponencial},
+          que valesse mesmo contra algoritmos clássicos probabilísticos
+          (classe BPP).
+  \end{itemize}
+  \begin{block}{Resultado}
+    Uma separação exponencial entre BQP e BPP \textbf{relativa a um oráculo}:
+    a evidência mais forte, até então, de que computadores quânticos podem
+    violar a tese de Church--Turing ``estendida''.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Impacto: de Simon a Shor}
+  \begin{columns}[c]
+    \column{0.55\textwidth}
+    \begin{itemize}
+      \item Peter Shor estudou o artigo de Simon e generalizou a ideia:
+            \begin{itemize}
+              \item Simon: achar um \emph{período XOR} $s$ em $\bits^n$
+              \item Shor: achar um \emph{período} $r$ em $\mathbb{Z}_N$
+                    $\Rightarrow$ fatoração de inteiros
+            \end{itemize}
+      \item Ambos os trabalhos foram apresentados no \textbf{mesmo} FOCS de 1994.
+      \item Simon inaugurou a família dos problemas do
+            \textbf{subgrupo oculto} (\emph{hidden subgroup problem}), base de
+            grande parte dos algoritmos quânticos exponencialmente mais rápidos.
+    \end{itemize}
+    \column{0.40\textwidth}
+    \centering
+    \begin{tikzpicture}[
+        caixa/.style={draw=azulq,fill=azulq!10,rounded corners,
+                      minimum width=3.6cm,minimum height=0.8cm,align=center,
+                      font=\small}]
+      \node[caixa] (dj) {Deutsch--Jozsa / BV};
+      \node[caixa,below=0.5cm of dj,fill=laranjaq!20,draw=laranjaq]
+        (si) {\textbf{Simon} (período XOR)};
+      \node[caixa,below=0.5cm of si] (sh) {Shor (período em $\mathbb{Z}_N$)};
+      \node[caixa,below=0.5cm of sh] (hs) {Subgrupo oculto abeliano};
+      \draw[-Stealth,thick] (dj) -- (si);
+      \draw[-Stealth,thick] (si) -- (sh);
+      \draw[-Stealth,thick] (sh) -- (hs);
+    \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\renewcommand{\apresentador}{\integranteB}
+\section{Funcionamento e aplicações práticas}
+% ============================================================
+
+\begin{frame}{O operador XOR ($\xor$) -- ``ou exclusivo''}
+  \begin{columns}[c]
+    \column{0.45\textwidth}
+    \begin{itemize}
+      \item Resultado é \textbf{1} quando os bits são \textbf{diferentes}.
+      \item Resultado é \textbf{0} quando os bits são \textbf{iguais}.
+      \item Equivale à soma módulo 2:\\
+            $a \xor b = (a + b) \bmod 2$
+      \item Em C, Python e Java: \texttt{a\,\textasciicircum\,b}
+    \end{itemize}
+    \column{0.5\textwidth}
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{cc|c}
+      \toprule
+      $a$ & $b$ & $a \xor b$ \\
+      \midrule
+      0 & 0 & \textbf{0} \\
+      0 & 1 & \textbf{\color{laranjaq}1} \\
+      1 & 0 & \textbf{\color{laranjaq}1} \\
+      1 & 1 & \textbf{0} \\
+      \bottomrule
+    \end{tabular}
+
+    \vspace{0.4cm}
+    \small Analogia: um interruptor de escada -- cada interruptor
+    \emph{inverte} o estado da lâmpada.
+  \end{columns}
+\end{frame}
+
+\begin{frame}{XOR em cadeias de bits e suas propriedades}
+  \begin{columns}[c]
+    \column{0.45\textwidth}
+    Em cadeias de $n$ bits, o XOR é aplicado \textbf{bit a bit}:
+    \[
+      \begin{array}{rccc}
+              & 1 & 0 & 1 \\
+        \xor  & 0 & 1 & 1 \\ \hline
+              & 1 & 1 & 0
+      \end{array}
+    \]
+    Ou seja, $101 \xor 011 = 110$.
+    \column{0.52\textwidth}
+    \begin{block}{Propriedades}
+      \begin{itemize}
+        \item $x \xor 0^n = x$ \hfill (elemento neutro)
+        \item $x \xor x = 0^n$ \hfill (cada um é seu inverso)
+        \item $x \xor y = y \xor x$ \hfill (comutativa)
+        \item $(x \xor y) \xor z = x \xor (y \xor z)$ \hfill (associativa)
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{Consequência fundamental}
+      $(x \xor s) \xor s = x$: aplicar ``$\xor\, s$'' duas vezes volta ao início.
+      Assim, $x$ e $x \xor s$ formam um \textbf{par}.
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{A função do problema: uma caixa-preta}
+  \centering
+  \begin{tikzpicture}[
+      bit/.style={draw,minimum size=0.6cm,font=\ttfamily\small},
+      caixa/.style={draw=black,fill=black!85,text=white,minimum width=2.6cm,
+                    minimum height=1.8cm,rounded corners,font=\Large\bfseries}]
+    \node[caixa] (f) at (0,0) {$f$};
+    \node[above=1pt of f,font=\footnotesize] {caixa-preta (oráculo)};
+    % entrada
+    \foreach \b [count=\i] in {0,1,1} {
+      \node[bit,fill=azulq!15] (e\i) at (-5.2+0.6*\i,0) {\b};
+    }
+    \node[above=2pt of e2,font=\small] {entrada $x$ ($n$ bits)};
+    \draw[-Stealth,very thick] (e3.east) -- (f.west);
+    % saída
+    \foreach \b [count=\i] in {1,0,1} {
+      \node[bit,fill=verdeq!20] (s\i) at (2.9+0.6*\i,0) {\b};
+    }
+    \node[above=2pt of s2,font=\small] {saída $f(x)$ ($n$ bits)};
+    \draw[-Stealth,very thick] (f.east) -- (s1.west);
+  \end{tikzpicture}
+
+  \vspace{0.5cm}
+  \begin{itemize}
+    \item $f: \bits^n \to \bits^n$ -- entra uma sequência de $n$ bits,
+          sai outra sequência de $n$ bits.
+    \item Não sabemos \emph{como} $f$ é calculada: só podemos
+          \textbf{consultá-la} (perguntar ``quanto vale $f(x)$?'').
+    \item Custo de um algoritmo $=$ \textbf{número de consultas} a $f$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{A propriedade da chave secreta $s$}
+  \begin{columns}[c]
+    \column{0.48\textwidth}
+    Existe uma chave $s$ escondida tal que
+    \[
+      f(x) = f(y) \iff y = x \text{ ou } y = x \xor s
+    \]
+    \begin{itemize}
+      \item Entradas que diferem ``por $s$'' têm a \textbf{mesma saída}.
+      \item Fora desses pares, as saídas são todas diferentes.
+    \end{itemize}
+    \small\textbf{Exemplo} ($n=3$, $s=110$):
+    \[
+      011 \xor 110 = 101 \;\Rightarrow\; f(011)=f(101)=101
+    \]
+    \column{0.48\textwidth}
+    \centering
+    \begin{tikzpicture}[
+        ent/.style={draw,rounded corners,font=\ttfamily\footnotesize,
+                    minimum width=1.0cm,minimum height=0.42cm},
+        sai/.style={draw,rounded corners,font=\ttfamily\footnotesize,
+                    minimum width=1.0cm,minimum height=0.42cm,fill=gray!15}]
+      \node[font=\footnotesize\bfseries] at (0,0.55) {$x$};
+      \node[font=\footnotesize\bfseries] at (3.2,0.55) {$f(x)$};
+      \foreach \x/\y/\c [count=\i] in {
+          000/1/azulq, 110/1/azulq, 001/2/laranjaq, 111/2/laranjaq,
+          010/3/verdeq, 100/3/verdeq, 011/4/roxoq, 101/4/roxoq} {
+        \node[ent,fill=\c!20,draw=\c] (x\i) at (0,-0.55*\i+0.55) {\x};
+      }
+      \foreach \v/\c [count=\j] in {000/azulq,001/laranjaq,100/verdeq,101/roxoq} {
+        \node[sai,draw=\c,fill=\c!20] (y\j) at (3.2,-1.1*\j+0.55-0.275+0.55) {\v};
+      }
+      \foreach \i/\j/\c in {1/1/azulq,2/1/azulq,3/2/laranjaq,4/2/laranjaq,
+                            5/3/verdeq,6/3/verdeq,7/4/roxoq,8/4/roxoq} {
+        \draw[-Stealth,thick,\c] (x\i.east) -- (y\j.west);
+      }
+    \end{tikzpicture}
+
+    \footnotesize Cada cor é um par $\{x,\ x\xor 110\}$.
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Dois tipos de função}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{block}{$s = 0^n$ : função 1-para-1}
+      Cada entrada tem uma saída diferente (permutação).
+      \begin{center}
+      \begin{tikzpicture}[p/.style={circle,fill=azulq,inner sep=1.8pt}]
+        \foreach \i in {1,...,6} {
+          \node[p] (a\i) at (0,-0.4*\i) {};
+          \node[p] (b\i) at (2,-0.4*\i) {};
+        }
+        \foreach \i/\j in {1/3,2/1,3/6,4/2,5/5,6/4}
+          \draw[-Stealth] (a\i) -- (b\j);
+      \end{tikzpicture}
+      \end{center}
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{$s \neq 0^n$ : função 2-para-1}
+      As entradas formam pares $\{x, x\xor s\}$; cada par tem uma saída.
+      \begin{center}
+      \begin{tikzpicture}[p/.style={circle,fill=laranjaq,inner sep=1.8pt},
+                          q/.style={circle,fill=azulq,inner sep=1.8pt}]
+        \foreach \i in {1,...,6} \node[p] (a\i) at (0,-0.4*\i) {};
+        \foreach \j in {1,...,3} \node[q] (b\j) at (2,-0.8*\j+0.2) {};
+        \foreach \i/\j in {1/2,2/1,3/3,4/2,5/1,6/3}
+          \draw[-Stealth] (a\i) -- (b\j);
+      \end{tikzpicture}
+      \end{center}
+    \end{block}
+  \end{columns}
+  \vspace{0.2cm}
+  \centering
+  Descobrir $s$ é descobrir \textbf{qual é a estrutura escondida} da função.
+\end{frame}
+
+\begin{frame}{Definição formal do problema de Simon}
+  \begin{block}{Problema de Simon}
+    \textbf{Entrada:} acesso, por oráculo, a uma função
+    $f:\bits^n \to \bits^n$.\\[0.2cm]
+    \textbf{Promessa:} existe $s \in \bits^n$ tal que, para todos
+    $x, y \in \bits^n$,
+    \[
+      f(x) = f(y) \iff x \xor y \in \{0^n,\ s\}.
+    \]
+    \textbf{Objetivo:} encontrar $s$ (o ``período XOR'' de $f$).\\[0.2cm]
+    \textbf{Custo:} número de consultas feitas ao oráculo.
+  \end{block}
+  \begin{itemize}
+    \item É um \textbf{problema de promessa}: só aceitamos funções com essa
+          estrutura.
+    \item Versão de decisão: decidir se $s = 0^n$ (1-para-1) ou
+          $s \neq 0^n$ (2-para-1).
+    \item Em linguagem de grupos: $f$ é constante nas classes laterais do
+          subgrupo oculto $H=\{0^n, s\}$ de $(\mathbb{Z}_2^n, \xor)$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Funcionamento: visão geral do algoritmo}
+  \centering
+  \begin{tikzpicture}[
+      etapa/.style={draw,rounded corners,minimum height=1.3cm,
+                    text width=3.1cm,align=center,font=\small},
+      seta/.style={-Stealth,very thick}]
+    \node[etapa,fill=azulq!12,draw=azulq] (q) {\textbf{Parte quântica}\\
+      1 consulta a $f$ em superposição + interferência};
+    \node[etapa,fill=verdeq!12,draw=verdeq,right=0.9cm of q] (y) {\textbf{Medição}\\
+      devolve um $y$ aleatório com $y\cdot s = 0$};
+    \node[etapa,fill=laranjaq!12,draw=laranjaq,right=0.9cm of y] (c) {\textbf{Parte clássica}\\
+      resolve o sistema linear e encontra $s$};
+    \draw[seta] (q) -- (y);
+    \draw[seta] (y) -- (c);
+    \draw[seta,dashed] (y.south) to[bend left=25]
+      node[below,font=\footnotesize]{repetir $\approx n$ vezes} (q.south);
+  \end{tikzpicture}
+
+  \vspace{0.4cm}
+  \begin{itemize}
+    \item Cada execução do circuito \textbf{não revela $s$ diretamente}:
+          revela uma \textbf{equação} sobre $s$.
+    \item Com cerca de $n$ equações independentes, $s$ fica determinado.
+    \item A ``mágica'' quântica: superposição $+$ interferência fazem
+          sumir todos os resultados que não satisfazem $y \cdot s = 0$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Aplicações práticas (1): impacto teórico}
+  \begin{itemize}
+    \item O problema de Simon é \textbf{artificial}: ninguém precisa,
+          no dia a dia, achar o período XOR de uma caixa-preta.
+    \item Mas sua importância é enorme:
+      \begin{itemize}
+        \item \textbf{Prova de conceito}: primeira separação exponencial
+              (relativa a oráculo) entre BPP e BQP.
+        \item \textbf{Inspiração direta do algoritmo de Shor}, que ameaça
+              RSA e criptografia de curvas elípticas.
+        \item \textbf{Modelo} para o problema do subgrupo oculto:
+              logaritmo discreto, ordem de elementos, problemas em
+              reticulados e grafos.
+        \item \textbf{Didática}: é o exemplo mais limpo de ``extração de
+              período'' com Hadamard + interferência.
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Aplicações práticas (2): criptoanálise e experimentos}
+  \begin{block}{Ataques quânticos a criptografia simétrica}
+    \begin{itemize}
+      \item \textbf{Kuwakado e Morii (2010)}: distinguem a cifra de Feistel de
+            3 rodadas de uma permutação aleatória em tempo polinomial.
+            Em 2012, recuperam a chave da construção Even--Mansour.
+      \item \textbf{Kaplan, Leurent, Leverrier e Naya-Plasencia (2016)}:
+            falsificações em modos de autenticação como CBC-MAC, PMAC, GMAC,
+            GCM e OCB.
+      \item Requisito: o atacante consulta a cifra \textbf{em superposição}
+            -- modelo forte, mas que guia o projeto de criptografia
+            pós-quântica.
+    \end{itemize}
+  \end{block}
+  \begin{block}{Demonstrações experimentais}
+    \begin{itemize}
+      \item Realizado em fótons (Tame \emph{et al.}, 2014) e em
+            processadores supercondutores (p.\,ex., IBM Quantum).
+      \item Usado como \emph{benchmark} para medir vantagem quântica em
+            hardware ruidoso.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+% ============================================================
+\renewcommand{\apresentador}{\integranteC}
+\section{Pseudocódigo e análise de complexidade}
+% ============================================================
+
+\begin{frame}{Solução clássica: a ideia}
+  \begin{itemize}
+    \item Só conseguimos descobrir $s$ quando encontramos uma
+          \textbf{colisão}: duas entradas $x \neq x'$ com $f(x) = f(x')$.
+    \item Nesse caso: $x' = x \xor s \;\Rightarrow\; s = x \xor x'$.
+    \item Se consultarmos $2^{n-1}+1$ entradas distintas sem nenhuma
+          colisão, então $f$ é 1-para-1 e $s = 0^n$
+          (há só $2^{n-1}$ pares).
+  \end{itemize}
+  \begin{algorithm}[H]
+    \caption{Simon clássico (busca por colisão)}
+    \small
+    \begin{algorithmic}[1]
+      \State $T \gets$ tabela vazia \Comment{guarda $f(x) \mapsto x$}
+      \For{$x \gets 0$ \textbf{até} $2^{n-1}$}
+        \State $v \gets f(x)$ \Comment{1 consulta ao oráculo}
+        \State \algorithmicif\ $v \in T$ \algorithmicthen\ \Return $x \xor T[v]$
+        \State $T[v] \gets x$
+      \EndFor
+      \State \Return $0^n$
+    \end{algorithmic}
+  \end{algorithm}
+\end{frame}
+
+\begin{frame}[fragile]{Solução clássica em C (1/2): o oráculo e o programa}
+  \lstinputlisting[language=C,firstline=4,lastline=12,firstnumber=4,basicstyle=\ttfamily\fontsize{6.5}{7.6}\selectfont]{codigo/simon_classico.c}
+  \lstinputlisting[language=C,firstline=33,lastline=41,firstnumber=33,basicstyle=\ttfamily\fontsize{6.5}{7.6}\selectfont]{codigo/simon_classico.c}
+  \footnotesize O oráculo esconde $s$ e conta as consultas. Uso:
+  \texttt{./simon 3 110} $\to$ \texttt{s encontrado = 110 (5 consultas)}
+\end{frame}
+
+\begin{frame}[fragile]{Solução clássica em C (2/2): busca por colisão}
+  \lstinputlisting[language=C,firstline=14,lastline=31,firstnumber=14]{codigo/simon_classico.c}
+  \footnotesize Tempo $O(2^n)$ no pior caso e memória $O(2^n)$ para a tabela \texttt{visto}.
+\end{frame}
+
+\begin{frame}{Complexidade da solução clássica}
+  \centering
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{l>{\centering\arraybackslash}p{3.6cm}>{\centering\arraybackslash}p{4.4cm}}
+    \toprule
+    \textbf{Caso} & \textbf{Busca sequencial} (código C) & \textbf{Ordem aleatória} (aniversário) \\
+    \midrule
+    Melhor caso & 2 consultas\newline{\footnotesize(ex.: $s=0\ldots01$)} & 2 consultas \\
+    Pior caso   & $2^{n-1}+1$\newline{\footnotesize($s=0^n$ ou bit mais alto de $s$ igual a 1)} & $2^{n-1}+1$ \\
+    Caso médio  & $\approx 2^n/3$\newline{\footnotesize($s\neq 0$ uniforme)} & $\approx \sqrt{\pi/2}\cdot 2^{n/2} \approx 1{,}25\cdot 2^{n/2}$ \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.4cm}
+  \begin{itemize}\small
+    \item Busca sequencial: a primeira colisão ocorre em $x = 2^k$, onde $k$ é a
+          posição do bit 1 mais alto de $s$ $\Rightarrow$ $2^k+1$ consultas.
+    \item Escolhendo entradas ao acaso, o \textbf{paradoxo do aniversário}
+          reduz o caso médio para $\Theta(2^{n/2})$ -- ainda exponencial.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Solução quântica: ferramentas}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \begin{block}{Porta de Hadamard}
+      \vspace{-0.3cm}
+      \[
+        H\ket{0} = \tfrac{1}{\sqrt2}(\ket{0}+\ket{1}),\quad
+        H\ket{1} = \tfrac{1}{\sqrt2}(\ket{0}-\ket{1})
+      \]
+      \vspace{-0.2cm}
+      Em forma compacta, para $b \in \bits$:
+      \[
+        H\ket{b} = \tfrac{1}{\sqrt2}\sum_{z\in\bits}(-1)^{bz}\ket{z}
+      \]
+    \end{block}
+    \column{0.47\textwidth}
+    \begin{block}{Transformada de Hadamard em $n$ qubits}
+      \vspace{-0.2cm}
+      \[
+        H^{\otimes n}\ket{x} = \frac{1}{\sqrt{2^n}}\sum_{y\in\bits^n}(-1)^{x\cdot y}\ket{y}
+      \]
+      \vspace{-0.2cm}
+      com o \textbf{produto interno módulo 2}:
+      \[
+        x\cdot y = x_1y_1 \xor x_2y_2 \xor \cdots \xor x_ny_n
+      \]
+    \end{block}
+  \end{columns}
+  \begin{itemize}\small
+    \item Caso especial: $H^{\otimes n}\ket{0^n} = \frac{1}{\sqrt{2^n}}\sum_x \ket{x}$
+          -- superposição uniforme de \textbf{todas} as entradas.
+    \item Propriedade útil: $(x \xor s)\cdot y = (x\cdot y) \xor (s\cdot y)$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Solução quântica: o oráculo $U_f$ e o circuito}
+  \begin{itemize}
+    \item O oráculo precisa ser \textbf{reversível} (unitário):
+          \[ U_f\ket{x}\ket{y} = \ket{x}\ket{y \xor f(x)} \]
+    \item Com $y = 0^n$: $U_f\ket{x}\ket{0^n} = \ket{x}\ket{f(x)}$.
+  \end{itemize}
+  \centering
+  \begin{quantikz}[row sep=0.5cm, column sep=0.55cm]
+    \lstick{$\ket{0}^{\otimes n}$} & \qwbundle{n} \slice{$\ket{\psi_0}$}
+      & \gate{H^{\otimes n}} \slice{$\ket{\psi_1}$}
+      & \gate[2]{U_f} \slice{$\ket{\psi_2}$}
+      & \gate{H^{\otimes n}} \slice{$\ket{\psi_3}$}
+      & \meter{} & \rstick{$y$} \\
+    \lstick{$\ket{0}^{\otimes n}$} & \qwbundle{n} & & & & &
+  \end{quantikz}
+
+  \small Registrador de cima: entrada $x$ \quad$\cdot$\quad
+  Registrador de baixo: saída $f(x)$ \quad$\cdot$\quad
+  \textbf{1 consulta por execução}
+\end{frame}
+
+\begin{frame}{Desenvolvimento matemático (1/2)}
+  \begin{align*}
+    \ket{\psi_0} &= \ket{0^n}\ket{0^n} \\
+    \ket{\psi_1} &= \big(H^{\otimes n}\otimes I\big)\ket{\psi_0}
+                  = \frac{1}{\sqrt{2^n}}\sum_{x\in\bits^n}\ket{x}\ket{0^n} \\
+    \ket{\psi_2} &= U_f\ket{\psi_1}
+                  = \frac{1}{\sqrt{2^n}}\sum_{x\in\bits^n}\ket{x}\ket{f(x)} \\
+    \ket{\psi_3} &= \big(H^{\otimes n}\otimes I\big)\ket{\psi_2}
+                  = \frac{1}{2^n}\sum_{x\in\bits^n}\sum_{y\in\bits^n}(-1)^{x\cdot y}\ket{y}\ket{f(x)}
+  \end{align*}
+  \vspace{-0.3cm}
+  \begin{alertblock}{Paralelismo quântico}
+    \small Com \textbf{uma única} consulta, o estado $\ket{\psi_2}$ ``contém'' todos os
+    $2^n$ valores de $f$. Mas medir diretamente daria só um par $(x, f(x))$
+    aleatório -- é a \textbf{interferência} em $\ket{\psi_3}$ que extrai informação.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Desenvolvimento matemático (2/2): interferência}
+  Caso $s \neq 0^n$: agrupamos cada par $\{x, x\xor s\}$, que tem a mesma
+  saída $z = f(x)$. A amplitude de $\ket{y}\ket{z}$ em $\ket{\psi_3}$ é
+  \[
+    \frac{1}{2^n}\Big[(-1)^{x\cdot y} + (-1)^{(x\xor s)\cdot y}\Big]
+    = \frac{(-1)^{x\cdot y}}{2^n}\Big[1 + (-1)^{s\cdot y}\Big]
+    = \begin{cases}
+        \pm\dfrac{2}{2^n}, & \text{se } s\cdot y = 0\\[0.3cm]
+        0,               & \text{se } s\cdot y = 1
+      \end{cases}
+  \]
+  \begin{itemize}
+    \item \textbf{Interferência destrutiva}: todo $y$ com $s\cdot y=1$ some.
+    \item Probabilidade de medir $y$ (somando sobre as $2^{n-1}$ saídas $z$):
+          \[
+            P(y) = 2^{n-1}\cdot\Big(\frac{2}{2^n}\Big)^2 = \frac{1}{2^{n-1}}
+            \quad\text{para cada } y \text{ com } s\cdot y = 0.
+          \]
+    \item Cada execução devolve um $y$ \textbf{uniforme} entre os $2^{n-1}$
+          vetores ortogonais a $s$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pós-processamento clássico: sistema linear em $\mathbb{Z}_2$}
+  Repetindo o circuito, obtemos equações lineares (módulo 2):
+  \[
+    \left\{
+    \begin{array}{l}
+      y^{(1)}\cdot s = 0\\
+      y^{(2)}\cdot s = 0\\
+      \quad\vdots\\
+      y^{(n-1)}\cdot s = 0
+    \end{array}\right.
+  \]
+  \begin{itemize}
+    \item Com $n-1$ vetores $y$ \textbf{linearmente independentes},
+          o sistema tem exatamente duas soluções: $0^n$ e $s$.
+    \item Resolve-se por \textbf{eliminação de Gauss em $\mathbb{Z}_2$}
+          (somar linhas $=$ fazer XOR): custo $O(n^3)$.
+    \item Para tratar o caso $s=0^n$: obtido o candidato $s'\neq0^n$,
+          testa-se se $f(0^n) = f(s')$ com 2 consultas clássicas.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pseudocódigo do algoritmo quântico de Simon}
+  \begin{algorithm}[H]
+    \caption{Simon quântico}
+    \footnotesize
+    \begin{algorithmic}[1]
+      \Require oráculo $U_f$ com $n$ bits de entrada
+      \Ensure a chave $s$
+      \State $Y \gets \emptyset$
+      \Repeat
+        \State prepare $\ket{0^n}\ket{0^n}$
+        \State aplique $H^{\otimes n}$ ao 1º registrador
+        \State aplique $U_f$ \Comment{1 consulta}
+        \State aplique $H^{\otimes n}$ ao 1º registrador
+        \State meça o 1º registrador, obtendo $y$
+        \State \algorithmicif\ $y$ é linearmente independente de $Y$ \algorithmicthen\ $Y \gets Y\cup\{y\}$
+      \Until{$|Y| = n-1$}
+      \State resolva $y\cdot s' = 0,\ \forall y\in Y$, com $s'\neq 0^n$ \Comment{Gauss em $\mathbb{Z}_2$}
+      \State \algorithmicif\ $f(0^n) = f(s')$ \algorithmicthen\ \Return $s'$ \algorithmicelse\ \Return $0^n$
+    \end{algorithmic}
+  \end{algorithm}
+\end{frame}
+
+\begin{frame}[fragile]{Solução quântica em Qiskit (1/3): o oráculo}
+  \lstinputlisting[language=Python,firstline=1,lastline=17]{codigo/simon_qiskit.py}
+  \footnotesize Esta construção implementa $f(x) = x$ se $x_i=0$ e
+  $f(x) = x\xor s$ se $x_i=1$ ($i$ = posição do bit 1 mais baixo de $s$).
+\end{frame}
+
+\begin{frame}[fragile]{Solução quântica em Qiskit (2/3): circuito e execução}
+  \lstinputlisting[language=Python,firstline=20,lastline=29,firstnumber=20]{codigo/simon_qiskit.py}
+  \lstinputlisting[language=Python,firstline=56,lastline=62,firstnumber=56]{codigo/simon_qiskit.py}
+\end{frame}
+
+\begin{frame}[fragile]{Solução quântica em Qiskit (3/3): pós-processamento}
+  \lstinputlisting[language=Python,firstline=32,lastline=53,firstnumber=32,basicstyle=\ttfamily\fontsize{6.5}{7.6}\selectfont]{codigo/simon_qiskit.py}
+\end{frame}
+
+\begin{frame}{Complexidade da solução quântica}
+  \centering
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{lcc}
+    \toprule
+    \textbf{Caso} & \textbf{Consultas ao oráculo} & \textbf{Observação} \\
+    \midrule
+    Melhor caso & $n-1$ (+2 de verificação) & todos os $y$ já independentes \\
+    Caso médio  & $< n + 1$ & $\sum_{j=1}^{n-1}\frac{1}{1-2^{-j}} \approx n + 0{,}6$ \\
+    Pior caso   & ilimitado, mas $O(n)$ com prob. $\geq 1 - 2^{-\Omega(n)}$ & algoritmo probabilístico \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.4cm}
+  \begin{itemize}\small
+    \item Portas por execução: $2n$ Hadamards $+$ $U_f$ $\Rightarrow$ $O(n^2)$
+          portas no total (fora o oráculo).
+    \item Pós-processamento clássico: $O(n^3)$ (eliminação de Gauss).
+    \item Existe versão \textbf{exata} (Brassard e Høyer, 1997) com $O(n)$
+          consultas mesmo no pior caso.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\renewcommand{\apresentador}{\integranteD}
+\section{Desempenho comparado}
+% ============================================================
+
+\begin{frame}{O que estamos comparando?}
+  \begin{itemize}
+    \item \textbf{Complexidade de consultas}: quantas vezes o algoritmo
+          precisa chamar o oráculo $f$.
+    \item O oráculo é o mesmo para os dois lados: o clássico consulta
+          $f(x)$ para um $x$; o quântico consulta $U_f$ em superposição.
+    \item Modelos clássicos considerados:
+      \begin{itemize}
+        \item \textbf{determinístico}: sem aleatoriedade, deve sempre acertar;
+        \item \textbf{probabilístico} (BPP): pode sortear, deve acertar com
+              probabilidade $\geq 2/3$.
+      \end{itemize}
+  \end{itemize}
+  \begin{block}{Resultado central (Simon, 1994)}
+    \centering
+    Clássico probabilístico: $\Omega(2^{n/2})$ consultas
+    \qquad vs. \qquad
+    Quântico: $O(n)$ consultas
+  \end{block}
+\end{frame}
+
+\begin{frame}{Por que o clássico precisa de $\Omega(2^{n/2})$ consultas?}
+  \begin{itemize}
+    \item Suponha que $s$ foi escolhido ao acaso e o algoritmo fez $q$ consultas
+          $x_1, \dots, x_q$, todas com saídas \textbf{diferentes}.
+    \item O que ele aprendeu? Apenas que $s \neq x_i \xor x_j$ para todo par
+          $i<j$: no máximo $\binom{q}{2} \approx q^2/2$ candidatos eliminados.
+    \item Restam ainda $\approx 2^n - q^2/2$ candidatos igualmente prováveis.
+    \item A chance de alguma consulta gerar uma colisão é, no máximo,
+          \[
+            P(\text{colisão}) \;\leq\; \frac{\binom{q}{2}}{2^n - 1 - \binom{q}{2}}
+            \;\approx\; \frac{q^2}{2^{n+1}}.
+          \]
+    \item Para acertar com probabilidade constante, é preciso
+          $q^2 \gtrsim 2^n$, isto é,
+          \[
+            \boxed{q = \Omega\big(2^{n/2}\big)}
+          \]
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{O limite clássico é justo: paradoxo do aniversário}
+  \begin{columns}[c]
+    \column{0.55\textwidth}
+    \begin{itemize}
+      \item Em uma sala com 23 pessoas, a chance de duas fazerem aniversário
+            no mesmo dia já passa de 50\%.
+      \item Analogamente: $q$ entradas aleatórias geram $\approx q^2/2$ pares;
+            com $q \approx 2^{n/2}$, algum par provavelmente é $\{x, x\xor s\}$.
+      \item Consultas aleatórias: em média $\approx 1{,}25\cdot 2^{n/2}$.
+      \item Até algoritmos determinísticos mais espertos atingem $O(2^{n/2})$
+            (Cai e Qiu, 2018).
+    \end{itemize}
+    \column{0.42\textwidth}
+    \begin{block}{Conclusão}
+      O melhor algoritmo clássico custa
+      \[ \Theta\big(2^{n/2}\big) \]
+      \textbf{exponencial} em $n$.\\[0.2cm]
+      A busca ingênua (código C) custa até $2^{n-1}+1$.
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Por que o quântico precisa de apenas $O(n)$ consultas?}
+  \begin{itemize}
+    \item Cada execução usa \textbf{1 consulta} e devolve $y$ uniforme no
+          subespaço $\{y : y\cdot s = 0\}$, de dimensão $n-1$.
+    \item Se já temos $k < n-1$ vetores independentes, eles geram $2^k$ vetores.
+          Um novo $y$ cai fora desse conjunto com probabilidade
+          \[
+            1 - \frac{2^k}{2^{n-1}} \;\geq\; \frac12 .
+          \]
+    \item Portanto cada execução tem chance $\geq 1/2$ de ser ``útil'':
+          \begin{itemize}
+            \item número esperado de execuções $< n+1$;
+            \item com $c\cdot n$ execuções, a chance de falhar cai
+                  exponencialmente com $n$.
+          \end{itemize}
+    \item Total: $O(n)$ consultas $+$ $O(n^3)$ de processamento clássico
+          $\Rightarrow$ \textbf{tempo polinomial}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Comparação numérica: número de consultas}
+  \centering
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{rrrr}
+    \toprule
+    $n$ & \textbf{Busca ingênua} $2^{n-1}+1$ & \textbf{Melhor clássico} $\approx 2^{n/2}$ & \textbf{Quântico} $\approx n$ \\
+    \midrule
+    4   & 9                         & 4                          & 4   \\
+    10  & 513                       & 32                         & 10  \\
+    20  & 524\,289                  & 1\,024                     & 20  \\
+    50  & $5{,}6\times10^{14}$      & $3{,}4\times10^{7}$        & 50  \\
+    100 & $6{,}3\times10^{29}$      & $1{,}1\times10^{15}$       & 100 \\
+    300 & $1{,}0\times10^{90}$      & $1{,}4\times10^{45}$       & 300 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.4cm}
+  \small A $10^9$ consultas por segundo, com $n=100$:
+  busca ingênua $\approx 2\times10^{13}$ anos (mais de 1000 vezes a idade do
+  Universo); melhor clássico $\approx 13$ dias; quântico: $\sim$100 execuções do circuito.
+\end{frame}
+
+\begin{frame}{Crescimento das curvas}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=11.5cm, height=6.3cm,
+        ymode=log, xmin=2, xmax=60,
+        xlabel={$n$ (número de bits)}, ylabel={consultas},
+        legend pos=north west, legend style={font=\small},
+        grid=major, grid style={gray!25},
+        log basis y=10]
+      \addplot[very thick,vermelhoq,domain=2:60,samples=59] {2^(x-1)+1};
+      \addlegendentry{busca ingênua: $2^{n-1}+1$}
+      \addplot[very thick,laranjaq,domain=2:60,samples=59] {1.25*2^(x/2)};
+      \addlegendentry{melhor clássico: $\approx 1{,}25\cdot 2^{n/2}$}
+      \addplot[very thick,azulq,domain=2:60,samples=59] {x+1};
+      \addlegendentry{quântico: $\approx n+1$}
+    \end{axis}
+  \end{tikzpicture}
+
+  \small Escala logarítmica: as curvas clássicas são retas (exponenciais);
+  a quântica é praticamente plana.
+\end{frame}
+
+\begin{frame}{Comparação com outros algoritmos de oráculo}
+  \centering
+  \renewcommand{\arraystretch}{1.3}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Problema} & \textbf{Clássico (prob.)} & \textbf{Quântico} & \textbf{Separação} \\
+    \midrule
+    Deutsch--Jozsa        & $O(1)$ com erro pequeno & 1        & só vs.\ determinístico \\
+    Bernstein--Vazirani   & $n$                     & 1        & polinomial \\
+    \rowcolor{laranjaq!15}
+    \textbf{Simon}        & $\Theta(2^{n/2})$       & $O(n)$   & \textbf{exponencial} \\
+    Busca (Grover)        & $\Theta(N)$             & $\Theta(\sqrt N)$ & quadrática \\
+    Período (Shor)        & exponencial em $\log N$\textsuperscript{*}  & $O(\log N)$ & exponencial \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.3cm}
+  \footnotesize \textsuperscript{*} consultas para achar o período de uma função genérica em
+  $\mathbb{Z}_N$; para fatoração específica o melhor algoritmo clássico conhecido
+  (crivo de corpo numérico) é subexponencial.
+
+  \vspace{0.2cm}
+  \small Ressalvas: separação \emph{relativa a oráculo}; o custo de construir
+  $U_f$ e o ruído do hardware real não entram na contagem de consultas.
+\end{frame}
+
+% ============================================================
+\renewcommand{\apresentador}{\integranteE}
+\section{Exemplos}
+% ============================================================
+
+\begin{frame}{Exemplo: $n = 3$ e chave secreta $s = 110$}
+  \begin{columns}[c]
+    \column{0.42\textwidth}
+    \centering
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{ccc}
+      \toprule
+      $x$ & $x \xor 110$ & $f(x)$ \\
+      \midrule
+      \color{azulq}000 & 110 & \color{azulq}\textbf{000}\\
+      \color{laranjaq}001 & 111 & \color{laranjaq}\textbf{001}\\
+      \color{verdeq}010 & 100 & \color{verdeq}\textbf{100}\\
+      \color{roxoq}011 & 101 & \color{roxoq}\textbf{101}\\
+      \color{verdeq}100 & 010 & \color{verdeq}\textbf{100}\\
+      \color{roxoq}101 & 011 & \color{roxoq}\textbf{101}\\
+      \color{azulq}110 & 000 & \color{azulq}\textbf{000}\\
+      \color{laranjaq}111 & 001 & \color{laranjaq}\textbf{001}\\
+      \bottomrule
+    \end{tabular}
+    \column{0.55\textwidth}
+    \begin{itemize}
+      \item Mesma função dos slides anteriores e dos códigos em C e Qiskit.
+      \item 4 pares, 4 saídas distintas: $f$ é 2-para-1.
+      \item Confira: $f(010) = f(010\xor110) = f(100) = 100$.
+      \item O algoritmo \textbf{não vê esta tabela}: só pode consultar $f$.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Execução clássica passo a passo}
+  \begin{columns}[c]
+    \column{0.5\textwidth}
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{cccl}
+      \toprule
+      consulta & $x$ & $f(x)$ & tabela \\
+      \midrule
+      1 & 000 & 000 & nova \\
+      2 & 001 & 001 & nova \\
+      3 & 010 & 100 & nova \\
+      4 & 011 & 101 & nova \\
+      \rowcolor{laranjaq!20}
+      5 & 100 & 100 & \textbf{colisão com 010!} \\
+      \bottomrule
+    \end{tabular}
+    \column{0.47\textwidth}
+    \begin{itemize}
+      \item $s = 100 \xor 010 = \mathbf{110}$
+      \item 5 consultas $= 2^{3-1}+1$: o \textbf{pior caso} para $n=3$.
+    \end{itemize}
+    \vspace{0.2cm}
+    \begin{block}{Saída do programa}
+      \ttfamily\small
+      \$ ./simon 3 110\\
+      s encontrado = 110 \ (5 consultas)
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Execução quântica: o circuito para $s = 110$}
+  \centering
+  \begin{quantikz}[row sep={0.62cm,between origins}, column sep=0.35cm]
+    \lstick{$q_0\!:\ket{0}$} & \gate{H} & \ctrl{3} & & & & & \gate{H} & \meter{} \\
+    \lstick{$q_1\!:\ket{0}$} & \gate{H} & & \ctrl{3} & & \ctrl{3} & \ctrl{4} & \gate{H} & \meter{} \\
+    \lstick{$q_2\!:\ket{0}$} & \gate{H} & & & \ctrl{3} & & & \gate{H} & \meter{} \\
+    \lstick{$q_3\!:\ket{0}$} & & \targ{} & & & & & & \\
+    \lstick{$q_4\!:\ket{0}$} & & & \targ{} & & \targ{} & & & \\
+    \lstick{$q_5\!:\ket{0}$} & & & & \targ{} & & \targ{} & &
+  \end{quantikz}
+
+  \vspace{0.2cm}
+  \small
+  \begin{itemize}
+    \item Primeiras 3 CNOTs: copiam $x$ para o registrador de saída.
+    \item Últimas 2 CNOTs: se $q_1 = 1$ (bit 1 mais baixo de $s$), aplicam
+          $\xor\,110$ na saída.
+    \item As duas CNOTs $q_1 \to q_4$ se cancelam: o bit do meio de $f(x)$ é
+          sempre 0 (confira na tabela!).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Execução quântica: estados intermediários}
+  Após o oráculo, agrupando pelos pares com mesma saída:
+  \small
+  \[
+    \ket{\psi_2} = \tfrac{1}{\sqrt8}\Big[
+      (\ket{000}+\ket{110})\ket{000} + (\ket{001}+\ket{111})\ket{001}
+      + (\ket{010}+\ket{100})\ket{100} + (\ket{011}+\ket{101})\ket{101}
+    \Big]
+  \]
+  Aplicando $H^{\otimes3}$ a um par, por exemplo $\ket{010}+\ket{100}$:
+  \[
+    \tfrac{1}{\sqrt8}\sum_{y}\Big[(-1)^{010\cdot y} + (-1)^{100\cdot y}\Big]\ket{y}
+    \;\Rightarrow\; \text{sobrevivem os } y = y_2y_1y_0 \text{ com } y_2 = y_1
+  \]
+  \centering
+  \renewcommand{\arraystretch}{1.1}
+  \begin{tabular}{l*{8}{c}}
+    \toprule
+    $y$ & 000 & 001 & 010 & 011 & 100 & 101 & 110 & 111 \\
+    \midrule
+    $s\cdot y$ & 0 & 0 & 1 & 1 & 1 & 1 & 0 & 0 \\
+    $P(y)$ & $\tfrac14$ & $\tfrac14$ & 0 & 0 & 0 & 0 & $\tfrac14$ & $\tfrac14$ \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Simulação no Qiskit (1024 execuções)}
+  \begin{columns}[c]
+    \column{0.6\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+          width=8.5cm, height=5.6cm,
+          ybar, bar width=14pt,
+          symbolic x coords={000,001,010,011,100,101,110,111},
+          xtick=data, ymin=0, ymax=330,
+          xlabel={resultado medido $y$}, ylabel={contagens},
+          nodes near coords, nodes near coords style={font=\scriptsize},
+          ticklabel style={font=\small\ttfamily},
+          grid=major, grid style={gray!20}]
+        \addplot[fill=azulq!70,draw=azulq] coordinates {
+          (000,267) (001,251) (010,0) (011,0)
+          (100,0) (101,0) (110,235) (111,271)};
+      \end{axis}
+    \end{tikzpicture}
+    \column{0.37\textwidth}
+    \begin{itemize}\small
+      \item Saída real de \texttt{simon\_qiskit.py}:\\
+            {\ttfamily\scriptsize \{'001': 251, '000': 267,\\ '111': 271, '110': 235\}}
+      \item Só aparecem os 4 valores com $s\cdot y = 0$, cada um
+            com $\approx 25\%$.
+      \item Os números variam a cada execução (amostragem).
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Recuperando $s$ a partir das medições}
+  Suponha que as medições devolveram $y^{(1)} = 001$ e $y^{(2)} = 111$
+  (independentes). Com $s = s_2s_1s_0$:
+  \[
+    \begin{array}{rcl}
+      001\cdot s = 0 & \Rightarrow & s_0 = 0\\[0.1cm]
+      111\cdot s = 0 & \Rightarrow & s_2 \xor s_1 \xor s_0 = 0
+                      \;\Rightarrow\; s_2 = s_1
+    \end{array}
+  \]
+  \begin{itemize}
+    \item Soluções: $s \in \{000,\ 110\}$. Descartando $000$: \textbf{$s = 110$}. \checkmark
+    \item Verificação: $f(000) = 000 = f(110)$. \checkmark
+    \item Foram necessárias apenas $n-1 = 2$ execuções úteis
+          ($+$ 2 consultas de verificação).
+    \item Atenção: $y = 000$ não ajuda (é ortogonal a tudo), e repetir um $y$
+          também não -- por isso, em média, são necessárias pouco mais de $n-1$ execuções.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{E se $s = 000$?}
+  \begin{itemize}
+    \item Agora $f$ é 1-para-1: não há pares, não há cancelamento.
+    \item Após a 2ª camada de Hadamard, \textbf{todos os 8} valores de $y$
+          aparecem com probabilidade $1/8$.
+    \item Com alta probabilidade surgem 3 vetores independentes
+          (posto $n$), e a única solução de $y\cdot s = 0$ é $s = 000$.
+    \item Se o sistema indicar um candidato $s'\neq000$, o teste
+          $f(000) \stackrel{?}{=} f(s')$ falha e o algoritmo responde $000$.
+  \end{itemize}
+  \begin{exampleblock}{Comparação para $n = 3$}
+    \centering
+    Clássico: até 5 consultas \qquad Quântico: $\approx 2$--$4$ consultas\\[0.1cm]
+    \small A diferença é pequena para $n=3$, mas cresce \textbf{exponencialmente} com $n$.
+  \end{exampleblock}
+\end{frame}
+
+% ============================================================
+\section{Referências bibliográficas}
+% ============================================================
+
+\begin{frame}[allowframebreaks]{Referências bibliográficas}
+  \scriptsize
+  \begin{thebibliography}{99}
+    \setbeamertemplate{bibliography item}[text]
+    \bibitem{simon94} D. R. Simon. On the power of quantum computation.
+      In: \emph{Proc. 35th Annual Symposium on Foundations of Computer Science (FOCS)},
+      IEEE, 1994, p.~116--123.
+    \bibitem{simon97} D. R. Simon. On the power of quantum computation.
+      \emph{SIAM Journal on Computing}, 26(5):1474--1483, 1997.
+    \bibitem{shor94} P. W. Shor. Algorithms for quantum computation: discrete
+      logarithms and factoring. In: \emph{Proc. 35th FOCS}, IEEE, 1994, p.~124--134.
+    \bibitem{dj92} D. Deutsch; R. Jozsa. Rapid solution of problems by quantum
+      computation. \emph{Proc. Royal Society of London A}, 439:553--558, 1992.
+    \bibitem{bv97} E. Bernstein; U. Vazirani. Quantum complexity theory.
+      \emph{SIAM Journal on Computing}, 26(5):1411--1473, 1997.
+    \bibitem{feynman82} R. P. Feynman. Simulating physics with computers.
+      \emph{International Journal of Theoretical Physics}, 21:467--488, 1982.
+    \bibitem{deutsch85} D. Deutsch. Quantum theory, the Church--Turing principle
+      and the universal quantum computer. \emph{Proc. Royal Society of London A},
+      400:97--117, 1985.
+    \bibitem{grover96} L. K. Grover. A fast quantum mechanical algorithm for
+      database search. In: \emph{Proc. 28th ACM STOC}, 1996, p.~212--219.
+    \bibitem{bh97} G. Brassard; P. Høyer. An exact quantum polynomial-time
+      algorithm for Simon's problem. In: \emph{Proc. 5th Israeli Symposium on
+      Theory of Computing and Systems (ISTCS)}, IEEE, 1997, p.~12--23.
+    \bibitem{cq18} G. Cai; D. Qiu. Optimal separation in exact query
+      complexities for Simon's problem. \emph{Journal of Computer and System
+      Sciences}, 97:83--93, 2018.
+    \bibitem{km10} H. Kuwakado; M. Morii. Quantum distinguisher between the
+      3-round Feistel cipher and the random permutation. In: \emph{Proc. IEEE
+      ISIT}, 2010, p.~2682--2685.
+    \bibitem{kllnp16} M. Kaplan; G. Leurent; A. Leverrier; M. Naya-Plasencia.
+      Breaking symmetric cryptosystems using quantum period finding.
+      In: \emph{CRYPTO 2016}, LNCS 9815, Springer, 2016, p.~207--237.
+    \bibitem{tame14} M. S. Tame \emph{et al.} Experimental realization of a
+      one-way quantum computer algorithm solving Simon's problem.
+      \emph{Physical Review Letters}, 113:200501, 2014.
+    \bibitem{nc10} M. A. Nielsen; I. L. Chuang. \emph{Quantum Computation and
+      Quantum Information}. 10th anniv. ed. Cambridge University Press, 2010.
+    \bibitem{klm07} P. Kaye; R. Laflamme; M. Mosca. \emph{An Introduction to
+      Quantum Computing}. Oxford University Press, 2007.
+    \bibitem{ibm} IBM Quantum Learning. \emph{Fundamentals of quantum algorithms}
+      (J. Watrous) -- módulo ``Quantum query algorithms''. Disponível em:
+      \url{https://learning.quantum.ibm.com}.
+    \bibitem{qiskit} Qiskit -- documentação oficial. Disponível em:
+      \url{https://docs.quantum.ibm.com}.
+  \end{thebibliography}
+\end{frame}
+
+\begin{frame}{Conclusão}
+  \begin{itemize}
+    \item O algoritmo de Simon (1994) foi o primeiro a mostrar uma vantagem
+          quântica \textbf{exponencial} contra algoritmos clássicos
+          \textbf{probabilísticos}.
+    \item Ingredientes: XOR, transformada de Hadamard, paralelismo quântico,
+          \textbf{interferência} e álgebra linear em $\mathbb{Z}_2$.
+    \item Clássico: $\Theta(2^{n/2})$ consultas.\quad
+          Quântico: $O(n)$ consultas $+$ $O(n^3)$ clássico.
+    \item Abriu caminho para o algoritmo de Shor e para a família dos
+          problemas do subgrupo oculto -- e hoje influencia a criptoanálise
+          pós-quântica.
+  \end{itemize}
+  \vspace{0.6cm}
+  \centering
+  {\Large\color{azulq}\textbf{Obrigado!}}\\[0.2cm]
+  Perguntas?
+\end{frame}
+
+\end{document}

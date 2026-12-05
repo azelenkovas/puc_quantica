@@ -1,7 +1,7 @@
 \documentclass[journal]{IEEEtran}
 % Use [conference] instead of [journal] if you are submitting to a conference.
 
-% 1. Encoding and language support (for pdfLaTeX)
+% 1. Encoding and language support (for pdf\LaTeX)
 % \usepackage[margin=1.2in]{geometry}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -26,13 +26,19 @@
 \usepackage{graphicx}
 \usepackage{cite}
 \usepackage{siunitx}
+\sisetup{output-decimal-marker = {,}}
 \usepackage{tabularx}
 \usepackage{booktabs}
 \usepackage[version=4]{mhchem}
+\usepackage{braket}
+\usepackage{xspace}
+\let\oldLaTeX\LaTeX
+\renewcommand{\LaTeX}{\oldLaTeX\xspace}
+\providecommand{\BibTeX}{{\rmfamily B\kern-.05em\textsc{i\kern-.025em b}\kern-.08em\TeX}\xspace}
 
 \begin{document}
 
-\title{Química quântica computacional para captura de \ce{CO2} com aprendizado de máquina quântico \textsc{(qml)}}
+\title{Química quântica computacional para captura de \ce{CO2} com aprendizado de máquina quântico (QML)}
 
 \author{André G. Zelenkovas}
 
@@ -42,12 +48,25 @@
 \maketitle
 
 \begin{abstract}
-Este trabalho explora as similaridades entre a quimica quântica computacional utilizada no contexto de detecção de \ce{CO2} e o aprendizado de máquina quântico \textsc{(qml)} 
-e propõe um projeto que combina as duas tecnologias: triagem acelerada de sorventes de \ce{CO2} com aprendizado de máquina quântico.
+Este trabalho analisa duas aplicações da computação quântica que pertencem a
+campos vizinhos da segunda revolução quântica: a química quântica
+computacional aplicada à captura de \ce{CO2} e o aprendizado de máquina
+quântico (QML). Para cada tecnologia, são apresentados os fundamentos físicos,
+o estado da arte, os requisitos técnicos e a relação com a ementa do curso,
+com base em artigos recentes, em sua maioria disponíveis no arXiv. A análise
+comparativa mostra que as duas áreas compartilham o mesmo núcleo técnico
+(hardware NISQ, circuitos parametrizados, otimização híbrida, medição
+estatística e os mesmos frameworks de programação) e diferem na forma como o
+problema é codificado e avaliado. Com base nessa complementaridade,
+propõe-se um projeto prático viável em simulador: a triagem acelerada de
+sorventes de \ce{CO2}, em que cálculos de química quântica geram dados de
+energia de ligação e modelos de QML aprendem a partir deles. Conclui-se que,
+nas duas áreas, o estado atual é de validação metodológica, e não de
+vantagem quântica prática.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Machine learning, quantum computing, quantum algorithm, Computational chemistry, Quantum chemistry
+Aprendizado de máquina quântico, computação quântica, química quântica computacional, captura de carbono, estruturas metalorgânicas
 \end{IEEEkeywords}
 
 \section{Introdução}
@@ -57,208 +76,197 @@ analisar materiais sorventes de gás carbônico (\ce{CO2}).
 
 \subsection{A segunda revolução quântica}
 
-Podemos encontrar um contraste entre a primeira e a segunda revolução quântica em Dowling e Milburn \cite{dowling2002quantumtechnologysecondquantum}. A \emph{primeira revolução quântica} ocorreu no início do século \textsc{xx} 
-quando físicos teóricos trabalhando em conjuto descobriram novas regras de como representar a realidade, primeiramente como uma forma de explicar resultados experimentais em experimentos envolvendo a radiação de corpos opacos. Dessa teoria surgiu a idéia fundamental da dualidade partícula-onda, principalmente a idéia de que partículas materiais às vezes se comportam como ondas, e que ondas de luz às vezes se comportam como partículas. Essa idéia simples é a base de todas as grandes descobertas e evoluções relacionadas à primeira revolução quântica. O entendimento de como um elétron age como uma onda ajuda a entender a tabela periódica, interações químicas e funções de onda eletrônicas que são a base da indústria de semicondutores, que por sua vez é a fundação da indústria de chips de computador e a era da informação. Do outro lado, o entendimento de que uma onda de luz deve ser tratada como uma partícula leva a explicação do fenômeno fotoelétrico, que é a base de inúmeras aplicações industriais como células solares e máquinas copiadoras. Enfim, muitas das tecnologias desenvolvidas ao longo do século \textsc{xx} têm como base a primeira revolução quântica. Entretanto, há a \emph{segunda revolução quântica} que é responsável pela maioria dos mais importantes avanços tecnológicos do século \textsc{xxi}.
+Podemos encontrar um contraste entre a primeira e a segunda revolução quântica em Dowling e Milburn \cite{dowling2002quantumtechnologysecondquantum}. A \emph{primeira revolução quântica} ocorreu no início do século XX 
+quando físicos teóricos trabalhando em conjunto descobriram novas regras de como representar a realidade, primeiramente como uma forma de explicar resultados experimentais em experimentos envolvendo a radiação de corpo negro. Dessa teoria surgiu a ideia fundamental da dualidade partícula-onda, principalmente a ideia de que partículas materiais às vezes se comportam como ondas, e que ondas de luz às vezes se comportam como partículas. Essa ideia simples é a base de todas as grandes descobertas e evoluções relacionadas à primeira revolução quântica. O entendimento de como um elétron age como uma onda ajuda a entender a tabela periódica, interações químicas e funções de onda eletrônicas que são a base da indústria de semicondutores, que por sua vez é a fundação da indústria de chips de computador e a era da informação. Do outro lado, o entendimento de que uma onda de luz deve ser tratada como uma partícula leva à explicação do efeito fotoelétrico, que é a base de inúmeras aplicações industriais como células solares e máquinas copiadoras. Enfim, muitas das tecnologias desenvolvidas ao longo do século XX têm como base a primeira revolução quântica. Entretanto, há a \emph{segunda revolução quântica}, que está na origem de muitas das tecnologias emergentes do século XXI.
 
-A característica marcante da segunda revolução quântica é a realização de que nós não somos mais meros observadores da realidade quântica, mas agora podemos manipulá-la. Na segunda revolução quântica, agora podemos aplicar mecânica quântica para criar novos átomos, moléculas e materiais que não existem na natureza. Podemos criar novos tipos de sensores, computadores e sistemas de comunicação que exploram propriedades quânticas como superposição, entrelaçamento e interferência. A segunda revolução quântica é a base da computação quântica, da criptografia quântica, da metrologia quântica e de muitas outras tecnologias emergentes. Deutsch \cite{deutsch2020harnessingpowersecondquantum} coloca essa mudança de paradigma no encontro entre a mecânica quântica e a ciência da informação, que criou o campo de pesquisa da ciência da informação quântica. Ele argumenta que questões acerca dos fundamentos da mecânica quântica, há muito consideradas resolvidas, foram reabertas e transformadas em princípios de engenharia, como por exemplo o teorema de não clonagem, que afirma que não é possível criar uma cópia perfeita de um estado quântico desconhecido. Acin et al. \cite{acin2018roadmap} põem a segunda revolução quântica num contexto histórico e estratégico. Eles descrevem como uma série de experimentos em resfriamento de lasers, captura de átomos, condensação de Bose-Einstein e o controle de sistemas quânticos únicos levaram ao crescimento de um campo interdisciplinar de pesquisa aplicada, e organizam tecnologias quânticas em quatro setores: comunicação, simulação, computação, e detecção e medição.
+A característica marcante da segunda revolução quântica é a realização de que nós não somos mais meros observadores da realidade quântica, mas agora podemos manipulá-la \cite{dowling2002quantumtechnologysecondquantum}. Na segunda revolução quântica, agora podemos aplicar a mecânica quântica para projetar átomos artificiais (como pontos quânticos), moléculas e materiais que não existem na natureza. Podemos criar novos tipos de sensores, computadores e sistemas de comunicação que exploram propriedades quânticas como superposição, emaranhamento e interferência. A segunda revolução quântica é a base da computação quântica, da criptografia quântica, da metrologia quântica e de muitas outras tecnologias emergentes. Deutsch \cite{deutsch2020harnessingpowersecondquantum} coloca essa mudança de paradigma no encontro entre a mecânica quântica e a ciência da informação, que criou o campo de pesquisa da ciência da informação quântica. Ele argumenta que questões acerca dos fundamentos da mecânica quântica, há muito consideradas resolvidas, foram reabertas e transformadas em princípios de engenharia, como por exemplo o teorema de não clonagem, que afirma que não é possível criar uma cópia perfeita de um estado quântico desconhecido. Acín et al. \cite{acin2018roadmap} põem a segunda revolução quântica num contexto histórico e estratégico. Eles descrevem como uma série de experimentos em resfriamento a laser, captura de átomos, condensação de Bose-Einstein e o controle de sistemas quânticos únicos levaram ao crescimento de um campo interdisciplinar de pesquisa aplicada, e organizam tecnologias quânticas em quatro setores: comunicação, simulação, computação, e sensoriamento e metrologia.
 
 \subsection{Tecnologias escolhidas}
 
-Utilizando a taxonomia descrita em \cite{acin2018roadmap}, este trabalho explora a utilização de duas tecnologias da segunda revolução quântica que estão em campos vizinhos: a química quântica computacional e o aprendizado de máquina quântico \textsc{(qml)}. A primeira é utilizada para analisar materiais sorventes de \ce{CO2} e a segunda é utilizada para acelerar o processo de triagem desses materiais. Vamos explorar os fundamentos físicos, o estado da arte, os requisitos técnicos e a conexão com a ementa do curso de cada uma dessas tecnologias. Além disso, vamos propor um projeto prático que integra as duas tecnologias e traz os dois campos para um só.
+Utilizando a taxonomia descrita em \cite{acin2018roadmap}, este trabalho explora a utilização de duas tecnologias da segunda revolução quântica que estão em campos vizinhos: a química quântica computacional e o aprendizado de máquina quântico (QML). A primeira é utilizada para analisar materiais sorventes de \ce{CO2}. A segunda é utilizada principalmente para classificar dados e aprender propriedades de sistemas físicos pela execução de modelos de aprendizado de máquina em computadores quânticos, e sua maior vantagem até o momento aparece quando os próprios dados têm origem quântica.
 
 \subsection{Objetivo do artigo e estrutura do texto}
 
-O objetivo deste artigo é explorar as similaridades entre a química quântica computacional utilizada no contexto de detecção de \ce{CO2} e o aprendizado de máquina quântico \textsc{(qml)} e propor um projeto que combina as duas tecnologias: triagem acelerada de sorventes de \ce{CO2} com aprendizado de máquina quântico. Vamos explorar os fundamentos físicos, o estado da arte, os requisitos técnicos e a conexão com a ementa do curso de cada uma dessas tecnologias. Além disso, vamos propor um projeto prático que integra as duas tecnologias: a aceleração da triagem de sorventes de \ce{CO2} com aprendizado de máquina quântico. 
+O objetivo deste artigo é explorar as similaridades entre a química quântica computacional aplicada à captura de \ce{CO2} e o aprendizado de máquina quântico (QML). Para cada tecnologia, são apresentados os fundamentos físicos, o estado da arte, os requisitos técnicos e a conexão com a ementa do curso. Por fim, propomos um projeto prático que integra as duas tecnologias: a triagem acelerada de sorventes de \ce{CO2} com aprendizado de máquina quântico.
 
-O artigo está estruturado da seguinte forma: na Seção \textsc{ii}, exploramos a química quântica computacional para detecção de \ce{CO2}: fundamentos físicos, estado da arte, requisitos técnicos e conexão com a ementa; na Seção \textsc{iii}, exploramos o aprendizado de máquina quântico \textsc{(qml)}, com as mesmas subseções da seção anterior; na Seção \textsc{iv}, fazemos uma análise comparativa e integração das duas tecnologias; na Seção \textsc{v}, propomos um projeto prático que conecta as duas tecnologias; e finalmente, na Seção \textsc{vi}, apresentamos nossas conclusões.
+O artigo está estruturado da seguinte forma: na Seção~II, exploramos a química quântica computacional para captura de \ce{CO2}: o problema da captura, os fundamentos físicos, o estado da arte, os requisitos técnicos e a conexão com a ementa; na Seção~III, exploramos o aprendizado de máquina quântico (QML), com subseções equivalentes; na Seção~IV, fazemos uma análise comparativa das duas tecnologias e as relacionamos com as disciplinas do curso; na Seção~V, propomos um projeto prático que conecta as duas tecnologias; na Seção~VI, apresentamos nossas conclusões; e, na Seção~VII, a declaração de uso de inteligência artificial.
 
-\section{Quimica quântica computacional para captura de \ce{CO2} }
+\section{Química quântica computacional para captura de \ce{CO2}}
 
-Bui et al. \cite{bui2018ccs} nos fornecem uma visão geral da importäncia da captura de \ce{CO2} no cenário atual de mudanças climáticas e aquecimento global:
+Bui et al.~\cite{bui2018ccs} nos fornecem uma visão geral da importância da captura de \ce{CO2} no cenário atual de mudanças climáticas e aquecimento global (tradução nossa):
 
 \begin{quotation}  
-A captura e o armazenamento de carbono \textsc{(ccs)} são amplamente reconhecidos como tendo potencial para desempenhar um papel fundamental no cumprimento das metas de combate às mudanças climáticas, no fornecimento de calor e eletricidade com baixas emissões de carbono, na descarbonização da indústria e, mais recentemente, na remoção líquida de \ce{CO2} da atmosfera. No entanto, apesar desse amplo consenso e de sua maturidade técnica, a \textsc{ccs} ainda não foi implantada em escala compatível com as ambições expressas há uma década. Assim, neste artigo, revisamos o estado da arte da captura, do transporte, da utilização e do armazenamento de \ce{CO2} sob uma perspectiva multiescalar, abrangendo desde as escalas global até a molecular. À luz dos compromissos assumidos na \textsc{cop21} para limitar o aquecimento global a menos de 2~$^\circ$C, ampliamos o escopo deste estudo para incluir as principais tecnologias de emissões negativas \textsc{(nets)}: a bioenergia com \textsc{ccs} \textsc{(beccs)} e a captura direta do ar \textsc{(dac)}. Considerando as barreiras não técnicas à implantação da \textsc{ccs}, refletimos sobre a experiência recente do programa de comercialização de \textsc{ccs} do Reino Unido e analisamos os obstáculos comerciais e políticos à sua implantação em larga escala. Em todas essas áreas, nosso foco é identificar e expor com clareza os principais desafios de pesquisa que poderiam ser abordados de forma proveitosa na próxima década.
+A captura e o armazenamento de carbono (CCS) são amplamente reconhecidos como tendo potencial para desempenhar um papel fundamental no cumprimento das metas de combate às mudanças climáticas, no fornecimento de calor e eletricidade com baixas emissões de carbono, na descarbonização da indústria e, mais recentemente, na remoção líquida de \ce{CO2} da atmosfera. No entanto, apesar desse amplo consenso e de sua maturidade técnica, a CCS ainda não foi implantada em escala compatível com as ambições expressas há uma década. Assim, neste artigo, revisamos o estado da arte da captura, do transporte, da utilização e do armazenamento de \ce{CO2} sob uma perspectiva multiescalar, abrangendo desde as escalas global até a molecular. À luz dos compromissos assumidos na COP21 para limitar o aquecimento global a menos de 2~$^\circ$C, ampliamos o escopo deste estudo para incluir as principais tecnologias de emissões negativas (NETs): a bioenergia com CCS (BECCS) e a captura direta do ar (DAC). Considerando as barreiras não técnicas à implantação da CCS, refletimos sobre a experiência recente do programa de comercialização de CCS do Reino Unido e analisamos os obstáculos comerciais e políticos à sua implantação em larga escala. Em todas essas áreas, nosso foco é identificar e expor com clareza os principais desafios de pesquisa que poderiam ser abordados de forma proveitosa na próxima década.
 \end{quotation}
 
-\subsection{Fundamentos físicos}
+\subsection{O problema da captura de \ce{CO2}}
 
-\subsubsection{Pesquisa em \textsc{cce}}
-\textsc{ccs} é uma tecnologia fundamental para o controle de emissão de carbono na atmosfera causada por processos industriais. Contribui para reduzir as emissões de gás carbônico na geração de energia e calor, reduz emissões de processos industriais, e em alguns casos até causa emissão negativa, que é um pré-requisito para manter o nível de aquecimento global nos limites estabelecidos pela \textsc{cop21}\cite{bui2018ccs}. Controlar as emissões da indústria é a parte difícil:
+\subsubsection{Pesquisa em captura e armazenagem de \ce{CO2}}
+CCS é uma tecnologia fundamental para o controle de emissão de carbono na atmosfera causada por processos industriais. Contribui para reduzir as emissões de gás carbônico na geração de energia e calor, reduz emissões de processos industriais, e em alguns casos até causa emissão negativa, que é um pré-requisito para manter o nível de aquecimento global nos limites estabelecidos pela COP21~\cite{bui2018ccs}. Controlar as emissões da indústria é a parte difícil:
 
 \begin{itemize}
-  \item A indústria produz 25\% das emissões de \ce{CO2}, e os setores que mais emitem são ferro e aço, cimento e refinarias.
-  \item A indústria do aço emite 31\% das emissões - 1.8 tonelada de \ce{CO2} por tonelada de aço cru. 
+  \item A indústria produz cerca de 25\% das emissões globais de \ce{CO2}, e os setores que mais emitem são ferro e aço, cimento e refinarias.
+  \item A indústria do aço responde por 31\% das emissões industriais, com cerca de 1,8~t de \ce{CO2} por tonelada de aço bruto. 
   \item O cimento causa mais de 5\% das emissões de \ce{CO2}, sendo que 60\% disso vem da calcinação do calcário. \cite{bui2018ccs}
 \end{itemize}
 
-Infelizmente a aplicação de \textsc{ccs} está muito aquém do necessário para controlar a emissão de \ce{CO2} de acordo com os níveis estabelecidos pela \textsc{cop21}. Cenários que prevêem o aumento de temperatura de \qty{1.5}{\degreeCelsius} precisam de 450 a 1000 Gt de emissões negativas acumuladas até o ano 2100. Sem a tecnologia \textsc{ccs}, as simulações de aquecimento global correntes não conseguem enxergar um aquecimento abaixo de \qty{2}{\degreeCelsius} \cite{bui2018ccs}.
+Infelizmente a aplicação de CCS está muito aquém do necessário para controlar a emissão de \ce{CO2} de acordo com os níveis estabelecidos pela COP21. Cenários que limitam o aquecimento a \qty{1.5}{\degreeCelsius} precisam de 450 a 1000~Gt de \ce{CO2} em emissões negativas acumuladas até 2100. Sem a CCS, muitos modelos de avaliação integrada não encontram uma solução que limite o aquecimento abaixo de \qty{2}{\degreeCelsius} \cite{bui2018ccs}.
 
-A pesquisa em \textsc{ccs} ganhou velocidade no começo dos anos 2000. O relatório do \textsc{ipcc} em 2001 só dedicou um parágrafo à tecnologia, mas em 2005 o mesmo \textsc{ipcc} dedicou um relatório especial à tecnologia com 443 páginas. Alguns projetos industriais foram implementados com sucesso em usinas de carvão como Boundary Dam no Canadá, Petra Nova nos Estados Unidos e na Algéria. A Inglaterra dedicou um programa para a adoção da tecnologia em 2007, mas não prosperou. A União Européia planejou 12 projetos de \textsc{ccs} para 2015 com fundos do \textsc{eepr} e \textsc{ner300} mas nenhum foi concluído. A Noruega abandonou seu projeto em 2013 após um investimento de 1 bilhão de dólares. Em 2018 havia 37 projetos no mundo, com 17 operando e quatro em construção. \textsc{ccs} ainda é considerada uma "tecnologia órfã", sem muito apoio ou contradição \cite{bui2018ccs}.
+A pesquisa em CCS começou nos anos 1990 e ganhou destaque no início dos anos 2000: o Terceiro Relatório de Avaliação do IPCC, de 2001, dedicou apenas um parágrafo à tecnologia, mas em 2005 o IPCC publicou um relatório especial de 443 páginas sobre o tema. Alguns projetos industriais foram implementados com sucesso, como as usinas a carvão de Boundary Dam, no Canadá, e Petra Nova, nos Estados Unidos, além do projeto de armazenamento de In Salah, na Argélia. Outros fracassaram: o Reino Unido realizou duas competições para projetos de CCS a partir de 2007, ambas abandonadas; a União Europeia planejou até 12 projetos de CCS operando até 2015, com recursos dos programas EEPR e NER300, mas nenhum foi concluído; e a Noruega abandonou em 2013 o projeto de captura em larga escala de Mongstad, após investir mais de 1 bilhão de dólares. Na época da publicação de Bui et al., havia 37 grandes projetos no mundo, 17 em operação e quatro em construção. Os autores descrevem a CCS como uma ``tecnologia órfã'', com poucos defensores ou opositores fortes \cite{bui2018ccs}.
 
-\begin{table}[]
+A Tabela~\ref{tab:tecnologias_de_ccs} resume as principais tecnologias de
+captura de \ce{CO2}, seu nível de maturidade tecnológica (TRL) e as reações
+químicas que as descrevem.
+
+\begin{table*}[!t]
   \centering
-  \caption{Tecnologias utilizadas em \textsc{ccs} \cite{bui2018ccs}}
-  \label{tab:wrapped}
-  \begin{tabularx}{\columnwidth}{X X c X}
-    \toprule
-    Tecnologia & Descrição & \textsc{trl} & Aplicação \\
-    \midrule
-    Absorção por aminos (pós-combustão) & Um amino líquido absorve o \ce{CO2} & 9 & Gás natural \\  
-    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
-    Membranas poliméricas & Filmes de polímeros separam o \ce{CO2} & 7 & \\
-    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
-    Combustão combustível + oxigênio & Queima do combustível com \ce{O2} puro para converter o gás resultante em quase 100\% \ce{CO2} & 7 & Carvão \\
-    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
-    Adsorventes sólidos & \ce{CO2} gruda em um sólido e é liberado por mudanças de pressão ou temperatura & 5 &  \\
-    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
-    Ciclo de calcinação & CaO captura \ce{CO2} como \ce{CaCO3}, depois é aquecido para liberar \ce{CO2}. & 6 & Cimento \\
-    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
-    Ciclo de combustão química & Um óxido metálico carrega o oxigênio para o combustível, sendo que o \ce{CO2} nunca se mistura ao ar & & \\
-    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
-    Pré-combustão (SEWGS, reatores de membrana) & Converte combustível em H2 + \ce{CO2} e remove o \ce{CO2} antes da queima & 5 & \\
-    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
-    Membranas inorgânicas densas & Cerâmicas condutoras de íons ou carbonato fundido & 3 & \\
-    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
-    Líquidos iônicos & Sais projetados que ligam \ce{CO2} & & \\
-    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
-    Captura de cimento & Rotas com aminas, ciclo de calcinação e combustão com oxigênio puro & 6 & \\
-    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
-    \textsc{beccs} & Queima ou fermenta biomassa e captura o \ce{CO2}, resultando em emissões líquidas negativas & 9 & \\
-    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
-    Captura direta do ar & Bases fortes ou sorventes retiram o \ce{CO2} do ar ambiente & & \\
-    \specialrule{0.1pt}{2pt}{2pt} % Very thin 0.1pt line with 2pt padding
-    Transporte e armazenamento & Dutos, navios, aquíferos salinos e recuperação avançada de petróleo & 9 & \\
-    % \bottomrule
-  \end{tabularx}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.2}
+  \caption{Tecnologias utilizadas em CCS e reações químicas envolvidas
+           \cite{bui2018ccs}. Os números entre parênteses seguem a
+           numeração de Bui et al.}
   \label{tab:tecnologias_de_ccs}
-\end{table}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.14\textwidth}
+                                >{\raggedright\arraybackslash}X
+                                >{\centering\arraybackslash}p{0.04\textwidth}
+                                >{\raggedright\arraybackslash}p{0.08\textwidth}
+                                >{\raggedright\arraybackslash}p{0.36\textwidth}}
+    \toprule
+    Tecnologia & Descrição & TRL & Aplicação & Equações \\
+    \midrule
+    Absorção por aminas (pós-combustão)
+      & Uma amina líquida absorve o \ce{CO2}; o aquecimento inverte a
+        reação e libera o \ce{CO2} puro
+      & 9 & Gás natural
+      & (1) \ce{CO2 + 2 R1R2NH <=> R1R2NCOO^- + R1R2NH2^+} \newline
+        (2) \ce{CO2 + R1R2NR3 + H2O <=> HCO3^- + R1R2NHR3^+} \newline
+        (13) \ce{CO2 + 2 HOCH2CH2NH2 <=>} \newline
+        \hspace*{1.5em}\ce{HOCH2CH2NHCOO^- + HOCH2CH2NH3^+} \newline
+        (14) \ce{CO2 + HOCH2CH2NH2 + H2O <=>} \newline
+        \hspace*{1.5em}\ce{HCO3^- + HOCH2CH2NH3^+} \\
+    \specialrule{0.1pt}{2pt}{2pt}
+    Membranas poliméricas
+      & Filmes de polímeros separam o \ce{CO2}
+      & 7 &
+      & --- \\
+    \specialrule{0.1pt}{2pt}{2pt}
+    Oxicombustão
+      & Queima do combustível com \ce{O2} puro, gerando um gás de exaustão
+        com quase 100\% de \ce{CO2}
+      & 7 & Carvão
+      & --- \\
+    \specialrule{0.1pt}{2pt}{2pt}
+    Adsorventes sólidos
+      & O \ce{CO2} se adsorve em um sólido poroso e é liberado por mudanças
+        de pressão ou temperatura
+      & 5 &
+      & --- \\
+    \specialrule{0.1pt}{2pt}{2pt}
+    Ciclo de calcinação (\textit{calcium looping})
+      & O CaO captura o \ce{CO2} como \ce{CaCO3}, que depois é aquecido para
+        liberar o \ce{CO2}
+      & 6 & Cimento
+      & (3) \ce{CaO + CO2 <=> CaCO3}, $\Delta H = -178~\mathrm{kJ\,mol^{-1}}$
+        \newline
+        (4) \ce{CaO + H2O <=> Ca(OH)2}, $\Delta H = -109~\mathrm{kJ\,mol^{-1}}$
+        \\
+    \specialrule{0.1pt}{2pt}{2pt}
+    Combustão com recirculação química (\textit{chemical looping})
+      & Um óxido metálico transporta o oxigênio até o combustível, de modo
+        que o \ce{CO2} nunca se mistura ao ar
+      & --- &
+      & (7) \ce{C + H2O -> CO + H2} \newline
+        (8) \ce{CO + H2 + 2 MeO -> H2O + CO2 + 2 Me} \newline
+        Reator de ar: \ce{2 Me + O2 -> 2 MeO}$^{\dagger}$ \\
+    \specialrule{0.1pt}{2pt}{2pt}
+    Pré-combustão (SEWGS, reatores de membrana)
+      & Converte o combustível em \ce{H2} + \ce{CO2} e remove o \ce{CO2}
+        antes da queima
+      & 5--6 &
+      & --- \\
+    \specialrule{0.1pt}{2pt}{2pt}
+    Membranas inorgânicas densas
+      & Cerâmicas condutoras de íons ou carbonato fundido
+      & 3--4 &
+      & (11) \ce{CO2 + O^{2-} -> CO3^{2-}} \\
+    \specialrule{0.1pt}{2pt}{2pt}
+    Líquidos iônicos
+      & Sais projetados que se ligam ao \ce{CO2}
+      & --- &
+      & --- \\
+    \specialrule{0.1pt}{2pt}{2pt}
+    Captura em fábricas de cimento
+      & Rotas com aminas, ciclo de calcinação e oxicombustão
+      & 6 & Cimento
+      & Ver (1)--(4) \\
+    \specialrule{0.1pt}{2pt}{2pt}
+    BECCS
+      & Queima ou fermenta biomassa e captura o \ce{CO2}, resultando em
+        emissões líquidas negativas
+      & --- &
+      & --- \\
+    \specialrule{0.1pt}{2pt}{2pt}
+    Captura direta do ar
+      & Bases fortes ou sorventes retiram o \ce{CO2} do ar ambiente
+      & --- &
+      & \ce{CO2 + 2 NaOH -> Na2CO3 + H2O}$^{\dagger}$ \newline
+        \ce{Na2CO3 + Ca(OH)2 -> 2 NaOH + CaCO3}$^{\dagger}$ \newline
+        \ce{CaCO3 -> CaO + CO2}$^{\dagger}$ \newline
+        (20) $J_{\ce{CO2}} = c_i \, k_l \, E$ \\
+    \specialrule{0.1pt}{2pt}{2pt}
+    Transporte e armazenamento
+      & Dutos, navios, aquíferos salinos e recuperação avançada de petróleo
+      & 9 &
+      & --- \\
+    \bottomrule
+  \end{tabularx}
 
-As tecnologias listadas na tabela \ref{tab:tecnologias_de_ccs} são descritas pelas equações:
+  \smallskip
+  \parbox{\textwidth}{\footnotesize
+    $^{\dagger}$ Forma padrão de livros-texto; reação descrita, mas não
+    escrita como equação em \cite{bui2018ccs}. Em (20), $c_i$ é a
+    concentração de \ce{CO2} na interface, $k_l$ o coeficiente de
+    transferência de massa e $E$ o fator de aprimoramento químico.}
+\end{table*}
 
-% --- Amine absorption (post-combustion), Bui et al. eqs. 1, 2, 13, 14 ---
-% Carbamate formation (primary/secondary amines)
-Absorção de aminos pós-combustão \cite{bui2018ccs} (equações 1, 2, 13, 14):
+\subsubsection{Uso da computação clássica em CCS}
 
-Formação do carbamato (aminos primário e secundário): 
-\begin{equation}
-  \ce{CO2 + 2 R1R2NH <=> R1R2NCOO^- + R1R2NH2^+}
-  \tag{1}
-\end{equation}
+Um exemplo de uso da computação clássica no problema de captura de \ce{CO2} é o trabalho de Boyd et al.~\cite{boyd2019mof}. O gás de exaustão de usinas de eletricidade e fábricas é constituído em sua maioria de nitrogênio, com cerca de 15\% de \ce{CO2} e vapor de água. As \emph{estruturas metalorgânicas} (MOFs) são uma tecnologia promissora para a captura de \ce{CO2}, porque seus poros podem ser ajustados, mas a água compromete o desempenho da maioria delas. Muitas MOFs otimizadas para separar \ce{CO2} de \ce{N2} não têm bom desempenho em gás de exaustão úmido, porque a água compete com o \ce{CO2} pelos mesmos sítios de adsorção, e o material perde a seletividade. Secar o gás antes da captura é um processo muito caro, por isso a própria MOF precisa tolerar o vapor de água. Uma estratégia anterior foi anexar aminas aos sítios metálicos abertos, aproveitando a química da absorção convencional por aminas. O problema, no final, é projetar uma MOF que retenha o \ce{CO2}, mas não a água.
 
-Formação do bicarbonato (amino terciário): 
-\begin{equation}
-  \ce{CO2 + R1R2NR3 + H2O <=> HCO3^- + R1R2NHR3^+}
-  \tag{2}
-\end{equation}
-
-Rota do carbamato:
-\begin{equation}
-  \begin{split}
-    \ce{CO2 + 2 HOCH2CH2NH2 <=> HOCH2CH2NHCOO^- +} \\
-    \ce{HOCH2CH2NH3^+}
-  \end{split}
-  \tag{13}
-\end{equation}
-
-Rota do bicarbonato:
-\begin{equation}
-  \begin{split} 
-    \ce{CO2 + HOCH2CH2NH2 + H2O <=> HCO3^- + } \\
-    \ce{HOCH2CH2NH3^+}
-  \end{split}
-  \tag{14}
-\end{equation}
-
-Ciclo da calcinação, \cite{bui2018ccs} (equações 3 e 4):
-
-\begin{equation}
-  \ce{CaO + CO2 <=> CaCO3}
-  \quad \Delta H = -178~\mathrm{kJ\,mol^{-1}}
-  \tag{3}
-\end{equation}
-
-\begin{equation}
-  \ce{CaO + H2O <=> Ca(OH)2}
-  \quad \Delta H = -109~\mathrm{kJ\,mol^{-1}}
-  \tag{4}
-\end{equation}
-
-Ciclo de combustão química, \cite{bui2018ccs} (equações 7 e 8):
-
-\begin{equation}
-  \ce{C + H2O -> CO + H2}
-  \tag{7}
-\end{equation}
-
-\begin{equation}
-  \ce{CO + H2 + 2 MeO -> H2O + CO2 + 2 Me}
-  \tag{8}
-\end{equation}
-
-Reator de ar:
-
-\begin{equation}
-  \ce{2 Me + O2 -> 2 MeO}
-\end{equation}
-
-Membrana de carbonato, \cite{bui2018ccs} (equação 11):
-
-\begin{equation}
-  \ce{CO2 + O^{2-} -> CO3^{2-}}
-  \tag{11}
-\end{equation}
-
-Captura direta do ar:
-
-\begin{align}
-  \ce{CO2 + 2 NaOH &-> Na2CO3 + H2O} \\
-  \ce{Na2CO3 + Ca(OH)2 &-> 2 NaOH + CaCO3} \\
-  \ce{CaCO3 &-> CaO + CO2}
-\end{align}
-
-\begin{equation}
-  J_{\ce{CO2}} = c_i \, k_l \, E
-  \tag{20}
-\end{equation}
-
-
-\subsubsection{Uso da computação clássica em \textsc{ccs}}
-
-Um exemplo de uso da computação clássica no problema de captura de \ce{CO2} é o trabalho feito em Boyd et al. \cite{boyd2019mof}. Gás proveniente de usinas de eletricidade e fábricas é constituído em sua maioria de nitrogênio, com cerca de 15\% de \ce{CO2} e vapor de água. As \emph{estruturas metalorgânicas} (\textsc{mof}) são uma tecnologia promissora para captura de \ce{CO2} porque seus poros podem ser calibrados, mas Infelizmente a água compromete a maioria dos poros. Muitos \textsc{mof}s otimizados para separarem \ce{CO2} de \ce{N2} não tem uma boa performace no gás resultante porque a água compete com o \ce{CO2} na área de absorção e o material perde a seletividade. Secar o gás antes de processá-lo para \ce{CO2} é um processo muito caro, então o \textsc{mof} tem que tolerar o vapor de água. Algumas soluções foram tentadas anteriormente com a estratégia tradicional de utilizar aminos para a filtragem de \ce{CO2}, mas isso aumenta muito o custo. O problema, no final, é tentar criar um \textsc{mof} que consiga segurar o \ce{CO2} mas não a água.
-
-O estudo em \cite{boyd2019mof} foi inspirado no processo farmacológico onde uma molécula hóspede é conhecida e se procura uma molécula anfitriã de forma que a segunda se junte à primeira. A molécula anfitriã encontrada não precisa ser uma molécula inteira, mas um "formato de bolso" químico, e o mesmo "bolso" pode ser incluído em diferentes materiais. O processo teve sete fases:
+O estudo foi inspirado no desenho de fármacos, mas com a lógica invertida: no desenho de fármacos, o alvo (a proteína) é conhecido e se procura a molécula que se liga a ele; aqui, a molécula hóspede (\ce{CO2}) é conhecida e se procura a estrutura anfitriã que melhor a acomode. O alvo não precisa ser um material inteiro, mas um ``bolso'' químico, chamado de \emph{adsorbóforo} (\textit{adsorbaphore}), em analogia ao farmacóforo. O mesmo adsorbóforo pode ser incluído em diferentes materiais. O processo teve sete fases:
 
 \begin{enumerate}
-  \item Criação de uma biblioteca virtual: os autores construíram cerca de 325000 \textsc{mof}s hipotéticos com o algoritmo Construtor Cristalino Baseado em Topologia (ToBaCCO) \cite{colon2017topologically}, que monta estruturas a partir de unidades de construção de metais, ligações orgânicas e grupos funcionais de acordo com a Topologia de Rede. 
-  \item Triagem em condições de gás seco: simulações de Monte Carlo computaram a absorcão do \ce{CO2} e do \ce{N2} 15:85 \ce{CO2}/\ce{N2} a 1 bar de pressão e temperatura ambiente para a captur, e regeneração a 363 Kelvin e 0.1 bar.
-  \item Filtro: Cerca de 8.325 materiais excederam uma capacidade de trabalho de 2 mmol/g e uma seletividade de  \ce{CO2}/ \ce{N2} igual a 50, valor que, segundo os autores, supera a zeólita 13X em condições secas.
-  \item Extração dos sítios de ligação: Os 8.325 melhores materiais produziram 106.680 sítios de ligação de  \ce{CO2}, identificados por meio de um localizador automático de sítios de ligação. Características químicas comuns foram encontradas por meio da detecção de cliques máximos, um algoritmo de grafos. Surgiram três classes de adsorfores:
+  \item Criação de uma biblioteca virtual: os autores construíram cerca de 325.000 MOFs hipotéticas com o algoritmo ToBaCCo (\textit{Topologically Based Crystal Constructor}) \cite{colon2017topologically}, que monta estruturas a partir de unidades de construção metálicas, ligantes orgânicos e grupos funcionais de acordo com a topologia de rede. 
+  \item Triagem em condições de gás seco: simulações de Monte Carlo calcularam a adsorção de uma mistura 15:85 de \ce{CO2}/\ce{N2} a 1~bar e temperatura ambiente, com regeneração a 363~K e 0,1~bar.
+  \item Filtro: cerca de 8.325 materiais excederam uma capacidade de trabalho de 2~mmol/g e uma seletividade \ce{CO2}/\ce{N2} superior a 50, desempenho que, segundo os autores, supera o da zeólita 13X em condições secas.
+  \item Extração dos sítios de ligação: os 8.325 melhores materiais produziram 106.680 sítios de ligação de \ce{CO2}, identificados por meio de um localizador automático de sítios de ligação. Características químicas comuns foram encontradas por meio da detecção de cliques máximos, um algoritmo de grafos. Surgiram três classes de adsorbóforos:
   \begin{itemize}
-    \item A1: anéis aromáticos paralelos (~31\% dos sítios), com baixa afinidade pela água.
-    \item A2: pontes metal-oxigênio-metal (~32\%).
-    \item A3: sítios metálicos expostos (~21\%).
+    \item A1: anéis aromáticos paralelos ($\sim$31\% dos sítios), com baixa afinidade pela água.
+    \item A2: pontes metal-oxigênio-metal ($\sim$32\%).
+    \item A3: sítios metálicos expostos ($\sim$21\%).
   \end{itemize}
     Os dois últimos tipos apresentam maior afinidade pela água.
-  \item Adição de água à simulação: Cerca de 75\% dos materiais previstos mantiveram sua seletividade inalterada na presença de água em condições de gases de combustão. Os materiais resistentes à água devem essa característica à forma dos poros, que dificulta a formação de redes de ligações de hidrogênio, e não apenas ao adsorfor.
-  \item Escolha de uma estrutura viável de fabricação: Os autores selecionaram a topologia frz, que possui ligantes tetracarboxilados em hastes unidimensionais metal-oxigênio. Uma versão com índio já era conhecida por sua estabilidade estrutural. As simulações previram que um espaçamento ideal entre anéis aromáticos de 6,5 a 7,0 Å poderia ser alcançado substituindo \ce{IN}(III) por \ce{AL}(III). O alumínio é abundante e forma ligações fortes, o que contribui para a estabilidade térmica e na presença de água.
-  \item Verificação da ligação por \textsc{dft}: Para o adsorfor A1, o \ce{CO2} se liga com uma energia de -10,2 kcal/mol. Essa ligação é 2,7 kcal/mol mais forte do que com  \ce{N2} e 1,5 kcal/mol mais forte do que com \ce{H20}. Os anéis aromáticos entram em contato com os três átomos do  \ce{CO2}, enquanto a água não possui parceiros de ligação de hidrogênio nessa cavidade.
+  \item Adição de água à simulação: cerca de 75\% dos materiais previstos mantiveram sua seletividade inalterada na presença de água em condições de gases de combustão. Os materiais resistentes à água devem essa característica à forma dos poros, que dificulta a formação de redes de ligações de hidrogênio, e não apenas ao adsorbóforo.
+  \item Escolha de uma estrutura viável de fabricação: os autores selecionaram a topologia frz, que possui ligantes tetracarboxilados em hastes unidimensionais metal-oxigênio. Uma versão com índio já era conhecida por sua estabilidade estrutural. As simulações previram que um espaçamento ideal entre anéis aromáticos de 6,5 a 7,0 Å poderia ser alcançado substituindo \ce{In}(III) por \ce{Al}(III). O alumínio é abundante e forma ligações fortes, o que contribui para a estabilidade térmica e na presença de água.
+  \item Verificação da ligação por DFT: para o adsorbóforo A1, o \ce{CO2} se liga com uma energia de -10,2 kcal/mol. Essa ligação é 2,7 kcal/mol mais forte do que a do \ce{N2} e 1,5 kcal/mol mais forte do que a da \ce{H2O}. Os anéis aromáticos entram em contato com os três átomos do \ce{CO2}, enquanto a água não possui parceiros de ligação de hidrogênio nessa cavidade.
 \end{enumerate}
 
-Em seguida, houve a síntese de duas \textsc{mof}s: \textsc{al-pmof} (a partir do ligante \textsc{tcpp}) e Al-Pyr\textsc{MOF} (a partir do ligante \textsc{TBAP}y).
+Em seguida, houve a síntese de duas MOFs: Al-PMOF (a partir do ligante TCPP) e Al-PyrMOF (a partir do ligante TBAPy).
 
 Os resultados:
 \begin{itemize}
 \item Estabilidade: Ambas as MOFs mantiveram sua cristalinidade após ativação, após sete dias em água líquida e após três horas em vapor de ácido nítrico. Seus parâmetros experimentais de célula concordaram bem com as previsões.
 
-\item As simulações correspondem aos experimentos: As isotermas medidas de  \ce{CO2} e  \ce{N2} concordaram com as simuladas. A difração de raios X in situ mostrou que o  \ce{CO2} fica localizado entre os núcleos de porfirina da Al-PMOF, ou seja, no adsorfor, exatamente onde o modelo havia previsto.
+\item As simulações correspondem aos experimentos: As isotermas medidas de \ce{CO2} e \ce{N2} concordaram com as simuladas. A difração de raios X in situ mostrou que o \ce{CO2} fica localizado entre os núcleos de porfirina da Al-PMOF, ou seja, no adsorbóforo, exatamente onde o modelo havia previsto.
 
-\item A água não interfere no sítio de ligação: A \textsc{RMN} de 13C no estado sólido não mostrou alteração no deslocamento químico dos átomos do adsorfor na presença de água.
+\item A água não interfere no sítio de ligação: A RMN de $^{13}$C no estado sólido não mostrou alteração no deslocamento químico dos átomos do adsorbóforo na presença de água.
 
-\item Testes de ruptura com uma mistura de 85/15  \ce{N2}/ \ce{CO2} a 313 K e 1 bar, com umidade de 0\% e 85\%:
+\item Testes de curva de ruptura (\textit{breakthrough}) com uma mistura 85/15 de \ce{N2}/\ce{CO2} a 313 K e 1 bar, com umidade de 0\% e 85\%:
 \begin{itemize}
-\item A umidade teve efeito mínimo na capacidade de captura da Al-\textsc{pmof}.
-\item A capacidade da Al-Pyr\textsc{mof} aumentou em condições úmidas.
-\item A zeólita 13X, o carvão ativado e a UiO-66-\ce{NH2} funcionalizada com amino ficaram entre as duas \textsc{mof} no gás de combustão seco, mas tiveram desempenho consideravelmente reduzido quando úmidas.
+\item A umidade teve efeito mínimo na capacidade de captura da Al-PMOF.
+\item A capacidade da Al-PyrMOF aumentou em condições úmidas.
+\item A zeólita 13X, o carvão ativado e a UiO-66-\ce{NH2} funcionalizada com amino ficaram entre as duas MOFs no gás de combustão seco, mas tiveram desempenho consideravelmente reduzido quando úmidas.
 \item Em gases de combustão úmidos, a Al-PMOF apresentou desempenho superior ao da zeólita 13X e do carvão ativado.
 \end{itemize}
 \item Durabilidade: Ciclos repetidos não degradaram nenhuma das duas MOFs nem alteraram seu desempenho de separação.
@@ -266,71 +274,158 @@ Os resultados:
 
 Conclusões e limitações:
 \begin{itemize}
-\item Os adsorfores, que são motivos de sítios de ligação e não materiais completos, representam um alvo sintético prático. Espera-se que o método possa ser ampliado para separações de gases mais difíceis. São necessários testes em ambiente industrial, além da consideração de todo o processo de captura, incluindo o destino do  \ce{CO2}.
+\item Os adsorbóforos, que são motivos de sítios de ligação e não materiais completos, representam um alvo sintético prático. Espera-se que o método possa ser ampliado para separações de gases mais difíceis. São necessários testes em ambiente industrial, além da consideração de todo o processo de captura, incluindo o destino do \ce{CO2}.
 \item As MOFs sintetizadas não apresentam as maiores capacidades de trabalho já reportadas para MOFs. A vantagem é a tolerância à água, e não a capacidade bruta.
 \item Apenas dois materiais foram produzidos e testados, de modo que a precisão da simulação foi confirmada para esses dois casos, e não para toda a biblioteca.
 \end{itemize}
 
 \subsubsection{Uso da computação quântica}
 
-A abordagem clássica de Boyd et al. \cite{boyd2019mof} é poderosa devido à sua escala, mas sua precisão é limitada pela física utilizada para descrever a maneira como o \ce{CO2} se liga com os outros materiais. A triagem de centenas de milhares de \textsc{mof}s só é viável com simulações de Monte Carlo e campos de força. Esses métodos descrevem a interação entre a estrutura e a molécula hospedeira por meio de potenciais empíricos fixos, enquanto a mecânica quântica \textsc{(dft)} é aplicada apenas posteriormente para refinar alguns sítios de ligação promissores. Mesmo a \textsc{(dft)} é uma aproximação: ela substitui o verdadeiro problema de muitos elétrons por um funcional de troca e correlação aproximado. As margens que determinam o desempenho são pequenas. No adsorfor de Boyd, o \ce{CO2} é favorecido em relação à água por apenas 1,5 kcal/mol, valor próximo ao limite de 1 kcal/mol considerado preciso em química. Nesse contexto, a escolha da aproximação pode alterar o resultado. Para a Fe-\textsc{mof}-74, Rocca et al. \cite{rocca2026mof} observaram que diferentes funcionais de \textsc{dft} fornecem energias de adsorção de \ce{CO2} entre 31,0 e 50,8 kJ/mol, em comparação com o valor experimental de 36,8 kJ/mol. O problema é mais severo nos sítios metálicos expostos, que correspondiam a 21\% dos sítios de ligação da biblioteca de Boyd. Nesses locais, os elétrons dos metais de transição estão fortemente correlacionados. O único método clássico sistematicamente exato é a interação de configuração completa, cujo custo cresce de forma combinatória com o tamanho do sistema, e a diagonalização exata é limitada a cerca de 18-24 orbitais.
+A abordagem clássica de Boyd et al. \cite{boyd2019mof} é poderosa devido à sua escala, mas sua precisão é limitada pela física utilizada para descrever a maneira como o \ce{CO2} se liga com os outros materiais. A triagem de centenas de milhares de MOFs só é viável com simulações de Monte Carlo e campos de força. Esses métodos descrevem a interação entre a estrutura e a molécula hóspede por meio de potenciais empíricos fixos, enquanto a mecânica quântica (DFT) é aplicada apenas posteriormente para refinar alguns sítios de ligação promissores. Mesmo a DFT é uma aproximação: ela substitui o verdadeiro problema de muitos elétrons por um funcional de troca e correlação aproximado. As margens que determinam o desempenho são pequenas. No adsorbóforo de Boyd, o \ce{CO2} é favorecido em relação à água por apenas 1,5 kcal/mol, valor próximo ao limite de 1~kcal/mol da precisão química. Nesse contexto, a escolha da aproximação pode alterar o resultado. Para a Fe-MOF-74, Rocca et al. \cite{rocca2026mof} observaram que diferentes funcionais de DFT fornecem energias de adsorção de \ce{CO2} entre 31,0 e 50,8 kJ/mol, em comparação com o valor experimental de 36,8 kJ/mol. O problema é mais severo nos sítios metálicos expostos, que correspondiam a 21\% dos sítios de ligação da biblioteca de Boyd. Nesses locais, os elétrons dos metais de transição estão fortemente correlacionados. O único método clássico sistematicamente exato é a interação de configurações completa (FCI), cujo custo cresce de forma combinatória com o tamanho do sistema, e a diagonalização exata é limitada a cerca de 18--24 orbitais \cite{von_Burg_2021}.
 
-A computação quântica aborda diretamente esse gargalo. Sua vantagem está na precisão, e não na velocidade: um registro de qubits pode representar a função de onda correlacionada de muitos elétrons com um número de qubits que cresce apenas linearmente com o número de orbitais. Barroca et al. \cite{Barroca_2024} demonstram esse fluxo de trabalho em um problema relevante para a captura direta do ar: a competição entre \ce{CO2}, \ce{N2} e \ce{H2O} por um sítio metálico exposto de \ce{Mg^2+}, modelado a partir da família \textsc{mof}-74. Eles utilizaram o \textsc{vqe} para calcular curvas completas de energia potencial para cada molécula.
+A computação quântica aborda diretamente esse gargalo. Sua vantagem está na precisão, e não na velocidade: um registro de qubits pode representar a função de onda correlacionada de muitos elétrons com um número de qubits que cresce apenas linearmente com o número de orbitais \cite{von_Burg_2021}. Barroca et al. \cite{Barroca_2024} demonstram esse fluxo de trabalho em um problema relevante para a captura direta do ar: a competição entre \ce{CO2}, \ce{N2} e \ce{H2O} por um sítio metálico exposto de \ce{Mg^{2+}}, modelado a partir da família MOF-74. Eles utilizaram o VQE para calcular curvas completas de energia potencial para cada molécula. O qubit-ADAPT-VQE atingiu precisão equivalente à do UCCSD com circuitos muito mais rasos, executáveis em hardware atual. Os autores, porém, não afirmam ter atingido a precisão química nos resultados em hardware, de modo que sua contribuição é um método validado, e não uma vantagem quântica já demonstrada.
 
-\subsection{Fenômenos quânticos observados}
+\subsection{Fundamentos físicos (fenômenos quânticos explorados)}
 
-Os fenômenos quânticos observados nas pesquisas de \textsc{cce} com computação quântica são os seguintes:
+Os fenômenos quânticos observados nas pesquisas de CCS com computação quântica são os seguintes:
 
-\textbf{Correlação eletrônica}: e o fenômeno central nos quatro artigos sobre computação quântica \cite{Barroca_2024, rocca2026mof, von_Burg_2021, ho2024quantumcomputingclimateresilience}: o movimento de cada elétron depende de todos os outros. A DFT clássica o aproxima, enquanto o VQE e o QPE buscam capturá-lo de forma exata dentro de um espaço ativo. Barroca trata desse fenômeno explicitamente. Os complexos de Ru de von Burg apresentam correlação predominantemente dinâmica e pouco caráter multiconfiguracional.
+\textbf{Correlação eletrônica}: é o fenômeno central nos quatro artigos sobre computação quântica \cite{Barroca_2024, rocca2026mof, von_Burg_2021, ho2024quantumcomputingclimateresilience}: o movimento de cada elétron depende de todos os outros. A DFT clássica o aproxima, enquanto o VQE e a QPE buscam capturá-lo de forma exata dentro de um espaço ativo. Barroca trata desse fenômeno explicitamente. Os complexos de Ru de von Burg apresentam correlação predominantemente dinâmica e pouco caráter multiconfiguracional.
 
 \textbf{Superposição de configurações eletrônicas}: o verdadeiro estado fundamental é uma superposição de muitos determinantes de Slater, e seu tamanho cresce de forma explosiva: cerca de  $1{,}2 \times 10^{7}$ determinantes para o espaço de 14 elétrons e 14 orbitais de Rocca \cite{rocca2026mof}. Um registrador quântico representa essa superposição de forma nativa. O estado inicial de von Burg, um único determinante de Hartree-Fock, tem sobreposição de 0,81-0,89 com o verdadeiro estado fundamental, o que é suficiente para que a estimativa de fase funcione \cite{von_Burg_2021}.
 
-\textbf{Emaranhamento}: está implícito, e não é discutido diretamente. Elétrons correlacionados correspondem a qubits emaranhados, criados pelas portas CNOT/CZ de cada ansatz. Barroca \cite{Barroca_2024} não discute o emaranhamento nem a superposição como mecanismos. Apresente esse ponto como argumento seu no artigo, em vez de atribuí-lo aos autores.
+\textbf{Emaranhamento}: está implícito, e não é discutido diretamente. Elétrons correlacionados correspondem a qubits emaranhados, criados pelas portas CNOT/CZ de cada ansatz. Barroca et al.~\cite{Barroca_2024} não discutem o emaranhamento nem a superposição como mecanismos; essa interpretação é nossa, e não dos autores.
 
 \textbf{Magnetismo e correlação forte em sólidos} \cite{rocca2026mof}: o Fe–MOF-74 é um isolante de Mott com centros de \ce{Fe} de spin alto, ferromagnéticos dentro das cadeias e antiferromagnéticos entre elas. Os autores precisaram verificar qual estado de spin tem menor energia (singleto, tripleto ou quinteto) antes de executar os cálculos quânticos.
 
 \textbf{Medição e princípio variacional}: os resultados do VQE são estimativas estatísticas obtidas a partir de medições repetidas. Barroca \cite{Barroca_2024} usou 1.024 shots por ponto. É daí que vêm o ruído e a incerteza nos resultados obtidos em hardware.
-Decoerência e ruído. É o fator limitante em todos os resultados obtidos em hardware. A resposta de von Burg é a correção quântica de erros com o código de superfície.
+
+\textbf{Decoerência e ruído}: é o fator limitante em todos os resultados obtidos em hardware. A resposta de von Burg et al.~\cite{von_Burg_2021} é a correção quântica de erros com o código de superfície.
 
 
 \subsection{Estado da arte}
 
 A aplicação da computação quântica ao problema da captura de \ce{CO2} está em estágio inicial, mas avança rapidamente. Os trabalhos recentes concentram-se em um ponto específico da cadeia de simulação: o cálculo preciso da energia de ligação entre o \ce{CO2} e o sítio ativo do material adsorvente, em geral um centro metálico de uma estrutura metalorgânica (MOF). A motivação é comum a todos os estudos. Otimizar esses materiais exige compreender a adsorção de \ce{CO2} em diferentes metais, o que envolve interações de muitos corpos difíceis de modelar em computadores clássicos. Hoje a pesquisa se divide em três frentes: algoritmos variacionais em hardware ruidoso (era NISQ), métodos híbridos baseados em amostragem e estimativas de recursos para computadores tolerantes a falhas.
 
-A primeira frente usa o Variational Quantum Eigensolver (VQE), um algoritmo híbrido quântico-clássico. A revisão de Ho et al. \cite{ho2024quantumcomputingclimateresilience} apresenta como caso de referência o estudo de Greene-Diniz et al. (2022). Nesse estudo, um ansatz de coupled cluster unitário (UCC) foi aplicado a qubits que representam os orbitais eletrônicos do átomo de alumínio adsorvente, com circuitos de 4, 8 e 12 qubits, cada um correspondendo a um espaço ativo diferente. Os modelos quântico e clássico de alto nível deram resultados comparáveis, com diferenças da ordem de 1 mHa nas energias de dissociação.
+A primeira frente usa o Variational Quantum Eigensolver (VQE), um algoritmo híbrido quântico-clássico. A revisão de Ho et al. \cite{ho2024quantumcomputingclimateresilience} apresenta como caso de referência o estudo de Greene-Diniz et al.~\cite{greenediniz2022mof}. Nesse estudo, um ansatz de coupled cluster unitário (UCC) foi aplicado a qubits que representam os orbitais eletrônicos do átomo de alumínio adsorvente, com circuitos de 4, 8 e 12 qubits, cada um correspondendo a um espaço ativo diferente. Os modelos quântico e clássico de alto nível deram resultados comparáveis, com diferenças da ordem de 1 mHa nas energias de dissociação.
 
-Barroca et al. \cite{Barroca_2024}, da IBM Research, levaram essa abordagem para a captura direta do ar (DAC). Eles estudaram a família MOF-74 e, como a célula primitiva completa do Mg-MOF-74 tem 54 átomos, modelaram apenas o sítio metálico \ce{Mg2+} interagindo com \ce{CO2}, N2 ou H2O. A principal contribuição foi comparar ansätze. O qubit-ADAPT-VQE atingiu precisão equivalente à do UCCSD com circuitos muito mais rasos: 20 portas CNOT e profundidade 30, contra 1610 CNOTs e profundidade 3255 do UCCSD. Os cálculos foram executados no processador supercondutor ibmq\_montreal via Qiskit Runtime, com 1024 shots por ponto e mitigação de erros de leitura T-REx. Os resultados em hardware concordaram com Hartree-Fock e com as simulações sem ruído dentro da incerteza, mas os autores não afirmam ter atingido a precisão química. Além disso, a energia de ligação calculada para o \ce{CO2} ficou cerca de seis vezes maior que o valor experimental, o que os autores atribuem à simplificação do sistema a um único íon.
+Barroca et al. \cite{Barroca_2024}, da IBM Research, levaram essa abordagem para a captura direta do ar (DAC). Eles estudaram a família MOF-74 e, como a célula primitiva completa do Mg-MOF-74 tem 54 átomos, modelaram apenas o sítio metálico \ce{Mg^{2+}} interagindo com \ce{CO2}, \ce{N2} ou \ce{H2O}. A principal contribuição foi comparar ansätze. O qubit-ADAPT-VQE atingiu precisão equivalente à do UCCSD com circuitos muito mais rasos: 20 portas CNOT e profundidade 30, contra 1.610 CNOTs e profundidade 3.255 do UCCSD. Os cálculos foram executados no processador supercondutor ibmq\_montreal via Qiskit Runtime, com 1.024 shots por ponto e mitigação de erros de leitura T-REx. Os resultados em hardware concordaram com Hartree-Fock e com as simulações sem ruído dentro da incerteza, mas os autores não afirmam ter atingido a precisão química. Além disso, a energia de ligação calculada para o \ce{CO2} ficou cerca de seis vezes maior que o valor experimental, o que os autores atribuem à simplificação do sistema a um único íon.
 
 A segunda frente, mais recente, supera duas limitações dos trabalhos anteriores: o uso de clusters isolados e a baixa precisão do VQE em hardware real. Rocca et al. \cite{rocca2026mof} estudaram o Fe–MOF-74, um isolante de Mott com centros de Fe de spin alto, em uma descrição periódica completa. Primeiro, mostraram a deficiência dos métodos clássicos. A DFT semilocal (PBE) prevê uma lacuna de banda de apenas 0,2 eV, ou seja, um comportamento quase metálico incorreto, e os valores de energia de adsorção variam muito conforme o funcional escolhido.
 
-Em seguida, os autores construíram um fluxo de trabalho que reduz o problema de base de ondas planas a espaços ativos de até 14 elétrons em 14 orbitais. Nesses espaços, o VQE com o ansatz QNP, executado em simulador, reproduziu o resultado FCI dentro da precisão química. No processador ibm\_torino, porém, o VQE puro errou por centenas de kJ/mol. A solução foi a diagonalização quântica baseada em amostragem (SQD): o computador quântico gera configurações eletrônicas e um computador clássico diagonaliza o Hamiltoniano no subespaço correspondente. Com recuperação autoconsistente de configurações, os erros caíram para 0,28-0,42 kJ/mol em relação ao FCI. Esse resultado confirma uma tendência mais ampla da área: a migração do VQE para arquiteturas “centradas em computação quântica”, nas quais o hardware quântico é usado apenas para a parte intrinsecamente quântica do problema.
+Em seguida, os autores construíram um fluxo de trabalho que reduz o problema de base de ondas planas a espaços ativos de até 14 elétrons em 14 orbitais. Nesses espaços, o VQE com o ansatz QNP, executado em simulador, reproduziu o resultado FCI dentro da precisão química. No processador ibm\_torino, porém, o VQE puro errou por centenas de kJ/mol. A solução foi a diagonalização quântica baseada em amostragem (SQD): o computador quântico gera configurações eletrônicas e um computador clássico diagonaliza o Hamiltoniano no subespaço correspondente. Com recuperação autoconsistente de configurações, os erros caíram para 0,28-0,42 kJ/mol em relação ao FCI. Esse resultado confirma uma tendência mais ampla da área: a migração do VQE para arquiteturas ``centradas em computação quântica'', nas quais o hardware quântico é usado apenas para a parte intrinsecamente quântica do problema.
 
-A terceira frente estima o que será necessário para obter precisão química em sistemas realistas. Von Burg et al. \cite{von_Burg_2021}  analisaram um catalisador de rutênio que converte \ce{CO2} capturado em metanol, isto é, a etapa de utilização do \ce{CO2}. O método é a estimativa de fase quântica (QPE) com qubitização de um Hamiltoniano duplamente fatorado. Para espaços ativos de 52 a 65 orbitais, o custo é de $1{,}1 \times 10^{10}$  a $4{,}6 \times 10^{10}$  portas Toffoli, com cerca de 4000 qubits lógicos. Como cada qubit lógico exige de centenas a milhares de qubits físicos no código de superfície, seriam necessários milhões de qubits físicos. Os autores estimam que, sob hipóteses realistas de médio prazo, um único cálculo levaria algumas semanas.
+A terceira frente estima o que será necessário para obter precisão química em sistemas realistas. Von Burg et al. \cite{von_Burg_2021}  analisaram um catalisador de rutênio que converte \ce{CO2} capturado em metanol, isto é, a etapa de utilização do \ce{CO2}. O método é a estimativa de fase quântica (QPE) com qubitização de um Hamiltoniano duplamente fatorado. Para espaços ativos de 52 a 65 orbitais, o custo é de $1{,}1 \times 10^{10}$  a $4{,}6 \times 10^{10}$  portas Toffoli, com cerca de 4.000 qubits lógicos. Como cada qubit lógico exige de centenas a milhares de qubits físicos no código de superfície, seriam necessários milhões de qubits físicos. Os autores estimam que, sob hipóteses realistas de médio prazo, um único cálculo levaria algumas semanas.
 
 Em conjunto, esses trabalhos mostram que a computação quântica já é capaz de executar, em hardware real, cálculos de adsorção de \ce{CO2} em modelos pequenos dos sítios ativos. Os resultados concordam com métodos clássicos de referência, mas a vantagem quântica ainda não foi demonstrada. Os principais desafios são:
 
-Ruído e precisão: os resultados em hardware ainda não atingem de forma consistente a precisão química (cerca de 1 kcal/mol, ou 4,2 kJ/mol) sem pós-processamento clássico intensivo.
-
-Tamanho do espaço ativo: os espaços usados hoje, de 4 a 14 orbitais, ainda são pequenos demais para descrever quantitativamente o material real.
-
-Dependência de conhecimento prévio: o VQE só funciona bem com bom conhecimento prévio, sobretudo um bom ansatz inicial.
-Distância até a tolerância a falhas: como a QPE está fora do alcance dos computadores atuais, o trabalho de curto prazo depende de métodos variacionais e híbridos, enquanto a precisão plena exigirá hardware com correção de erros.
+\begin{itemize}
+  \item \textbf{Ruído e precisão:} os resultados em hardware ainda não
+        atingem de forma consistente a precisão química (cerca de
+        1~kcal/mol, ou 4,2~kJ/mol) sem pós-processamento clássico intensivo.
+  \item \textbf{Tamanho do espaço ativo:} os espaços usados hoje, de 4 a 14
+        orbitais, ainda são pequenos demais para descrever quantitativamente
+        o material real.
+  \item \textbf{Dependência de conhecimento prévio:} o VQE só funciona bem
+        com bom conhecimento prévio, sobretudo um bom ansatz inicial
+        \cite{ho2024quantumcomputingclimateresilience}.
+  \item \textbf{Distância até a tolerância a falhas:} como a QPE está fora
+        do alcance dos computadores atuais, o trabalho de curto prazo depende
+        de métodos variacionais e híbridos, enquanto a precisão plena exigirá
+        hardware com correção de erros.
+\end{itemize}
 
 O estado da arte, portanto, é de validação metodológica. Os fluxos de trabalho estão prontos e testados em hardware, e sua utilidade prática depende do aumento do número de qubits e da redução das taxas de erro.
 
 \subsection{Requisitos técnicos}
 
-Os requisitos técnicos utilizados nas pesquisas foram:
+Os requisitos técnicos identificados nas pesquisas analisadas são os seguintes.
 
-\textbf{Processadores supercondutores baseados em portas (IBM)}: Barroca \cite{Barroca_2024} executou os cálculos no ibmq\_montreal por meio do Qiskit Runtime, com mitigação de erros de leitura T-REx; cada curva de energia potencial levou de 5 a 8 horas. Rocca \cite{rocca2026mof} executou o SQD no ibm\_torino, com circuitos transpilados de até 592 portas CZ.
+\textbf{Hardware}
+\begin{itemize}
+  \item \textbf{Processadores supercondutores baseados em portas (IBM):}
+        Barroca \cite{Barroca_2024} executou os cálculos no
+        \texttt{ibmq\_montreal} via Qiskit Runtime, com espaços ativos de
+        4 qubits e 1.024 shots por ponto; cada curva de energia potencial
+        levou de 5 a 8 horas. Rocca \cite{rocca2026mof} executou o SQD no
+        \texttt{ibm\_torino}, com circuitos transpilados de até 592 portas
+        CZ e cerca de $10^{5}$ bitstrings amostrados por execução.
+  \item \textbf{Simuladores clássicos:} Barroca \cite{Barroca_2024} fez as
+        simulações sem ruído, de 10 a 11 qubits, em um notebook MacBook
+        Air. Rocca \cite{rocca2026mof} usou um simulador em GPU para
+        circuitos de até 28 qubits.
+  \item \textbf{Computação clássica de alto desempenho:} indispensável para
+        a etapa de preparação. Em sólidos periódicos, os cálculos de DFT
+        em base de ondas planas usam mais de 100.000 funções de base
+        \cite{rocca2026mof}.
+  \item \textbf{Hardware tolerante a falhas (longo prazo):} por enquanto,
+        existe apenas no papel. A estimativa de von Burg
+        \cite{von_Burg_2021} exige cerca de 4.000 qubits lógicos, o que
+        corresponde a milhões de qubits físicos no código de superfície.
+        Com $10~\mu$s por porta Toffoli lógica, isso dá cerca de um dia
+        para cada $10^{10}$ portas Toffoli.
+\end{itemize}
 
-\textbf{Software}: Qiskit e PySCF nos dois artigos \cite{Barroca_2024, rocca2026mof} com execução em hardware, além do simulador em GPU de Rocca. Barroca executou suas simulações em um notebook MacBook Air, sem modelo de ruído. 
+\textbf{Software}
+\begin{itemize}
+  \item \textbf{Qiskit e Qiskit Runtime:} construção dos circuitos e
+        execução no hardware da IBM \cite{Barroca_2024, rocca2026mof}.
+  \item \textbf{PySCF:} cálculos clássicos de Hartree--Fock, DFT (B3LYP),
+        seleção de espaço ativo e FCI de referência
+        \cite{Barroca_2024, rocca2026mof}.
+  \item \textbf{VASP:} DFT periódica e otimização de geometria do
+        Fe--MOF-74 \cite{rocca2026mof}.
+  \item \textbf{Simulador em GPU (Quicksilver, da QC Ware)} e
+        \textbf{NumPy}, usado na diagonalização exata para validar os
+        resultados \cite{Barroca_2024, rocca2026mof}.
+\end{itemize}
 
-\textbf{Fluxos de trabalho híbridos centrados em computação quântica}: o SQD divide o trabalho: o computador quântico faz a amostragem e um computador clássico faz a diagonalização.
+\textbf{Algoritmos}
+\begin{itemize}
+  \item \textbf{Preparação clássica:} Hartree--Fock, DFT e seleção do
+        espaço ativo. Barroca usou o método AVAS \cite{Barroca_2024};
+        Rocca usou orbitais localizados e orbitais naturais MP2
+        \cite{rocca2026mof}. Em seguida, o Hamiltoniano fermiônico é
+        mapeado em qubits.
+  \item \textbf{VQE:} com os ansätze UCCSD, RYRZ (eficiente em hardware) e
+        qubit-ADAPT-VQE, otimizados por SLSQP \cite{Barroca_2024}; com o
+        ansatz QNP sobre um Hamiltoniano duplamente fatorado
+        \cite{rocca2026mof}; e com o ansatz UCC no estudo de caso discutido
+        por Ho \cite{ho2024quantumcomputingclimateresilience}.
+  \item \textbf{Fluxos de trabalho híbridos centrados em computação
+        quântica (SQD):} o computador quântico faz a amostragem das
+        configurações eletrônicas e um computador clássico faz a
+        diagonalização, com recuperação autoconsistente de configurações
+        \cite{rocca2026mof}.
+  \item \textbf{Mitigação de erros:} mitigação de erros de leitura T-REx
+        \cite{Barroca_2024} e pós-seleção de configurações com o número
+        correto de elétrons \cite{rocca2026mof}.
+  \item \textbf{Estimativa de fase quântica (QPE):} com qubitização e
+        Hamiltoniano duplamente fatorado, para a era tolerante a falhas
+        \cite{von_Burg_2021}.
+  \item \textbf{Quantum annealing:} aparece apenas na revisão de Ho
+        \cite{ho2024quantumcomputingclimateresilience}, aplicado à
+        otimização da mistura de biomassa, em que um método de recozimento
+        chegou cerca de 9\% mais perto do mínimo verdadeiro do que um
+        solver clássico. Não é usado para química.
+\end{itemize}
 
-\textbf{Arquitetura tolerante a falhas}: por enquanto, existe apenas no papel. A estimativa de von Burg \cite{von_Burg_2021} pressupõe qubits lógicos protegidos pelo código de superfície, com 10 µs por porta Toffoli lógica, o que dá cerca de um dia para cada $10^{10}$ portas Toffoli.
-
-\textbf{Quantum annealing}: aparece apenas na revisão de Ho \cite{ho2024quantumcomputingclimateresilience}, aplicado à otimização da mistura de biomassa, em que um método de recozimento chegou cerca de 9\% mais perto do mínimo verdadeiro do que um solver clássico. Não é usado para química.
+\textbf{Conhecimentos}
+\begin{itemize}
+  \item \textbf{Química quântica e estrutura eletrônica:} métodos de
+        Hartree--Fock, DFT e interação de configurações; correlação
+        eletrônica; bases atômicas (como 6-31G*); espaços ativos; e o
+        critério de precisão química (cerca de 1~kcal/mol).
+  \item \textbf{Ciência de materiais:} estrutura das MOFs, sítios
+        metálicos abertos, energia de adsorção, condições periódicas de
+        contorno e estados de spin.
+  \item \textbf{Computação quântica:} circuitos e portas, mapeamento de
+        férmions em qubits, ansätze variacionais, ruído, mitigação e
+        correção de erros.
+  \item \textbf{Programação em Python} e uso dos SDKs e bibliotecas
+        citados.
+  \item \textbf{Validação crítica:} comparação com métodos clássicos de
+        referência (FCI, diagonalização exata) e com dados experimentais.
+\end{itemize}
 
 \subsection{Conexão com a ementa}
 
@@ -344,40 +439,695 @@ A Unidade 6 concentra a relação mais direta, pois a simulação quântica digi
 
 Por outro lado, os artigos não se relacionam com a Unidade 5 (distribuição quântica de chaves, teleporte, redes e criptografia), nem com o sensoriamento e a metrologia quânticos, nem com tópicos mais introdutórios como o experimento de dupla fenda e o gerador quântico de números aleatórios. Em síntese, os trabalhos aplicam sobretudo os conteúdos de estado quântico e medição, de circuitos e hardware NISQ, de programação em Qiskit e de simulação quântica.
 
-\section{Aprendizado de máquina quântico \textsc{(qml)}}
+\section{Aprendizado de máquina quântico (QML)}
+
+\subsection{Histórico}
+
+O aprendizado de máquina quântico surgiu da pergunta sobre como os computadores quânticos podem mudar o que é possível aprender a partir de dados. Sua história pode ser dividida em quatro fases.
+
+\textbf{1\textsuperscript{a} fase (2009–2016)}: algoritmos de álgebra linear quântica. O marco inicial é o algoritmo HHL de Harrow, Hassidim e Lloyd \cite{ref01_harrow2009hhl}, que resolve sistemas lineares de forma exponencialmente mais rápida sob certas condições. A partir dele surgiram versões quânticas de algoritmos clássicos de aprendizado. O exemplo mais conhecido é a máquina de vetores de suporte quântica (QSVM) de Rebentrost, Mohseni e Lloyd \cite{ref02_rebentrost2014qsvm}, implementada com tempo de execução $O(\log NM)$ nas etapas de treinamento e de classificação. Esses algoritmos, porém, dependiam de circuitos profundos e de acesso quântico aos dados (QRAM), o que exige computadores tolerantes a falhas. Em 2017, a revisão de Biamonte et al. \cite{ref03_biamonte2017qml} na \textit{Nature} consolidou a área. 
+
+\textbf{2\textsuperscript{a} fase (2018–2020)}: a era variacional. Com a chegada dos processadores NISQ, o foco passou para circuitos rasos e treináveis. Farhi e Neven \cite{ref04_farhi2018qnn}, do Google, propuseram uma rede neural quântica (QNN) capaz de representar dados rotulados, clássicos ou quânticos, e de ser treinada por aprendizado supervisionado. No mesmo ano, Mitarai et al. \cite{ref05_mitarai2018qcl} propuseram o \emph{quantum circuit learning}, em que os dados de entrada alimentam um circuito quântico cujos parâmetros são ajustados iterativamente até que o circuito produza a saída desejada. Eles mostraram ainda que um circuito quântico pode aproximar funções não lineares, o que foi confirmado por simulações numéricas. Em 2019, Havlíček et al. (IBM) \cite{ref06_havlicek2019feature} e Schuld e Killoran \cite{ref07_schuld2019hilbert} introduziram os métodos de kernel quântico, que mapeiam os dados em um espaço de Hilbert de alta dimensão. Cong, Choi e Lukin \cite{ref08_cong2019qcnn} criaram a rede neural convolucional quântica (QCNN), que usa apenas $O(\log N)$ parâmetros variacionais para entradas de $N$ qubits. 
+
+\textbf{3\textsuperscript{a} fase (2018–2022)}: desquantização e limites teóricos. O otimismo inicial foi contestado. Ewin Tang \cite{ref09_tang2019dequant} mostrou que o algoritmo quântico de sistemas de recomendação de Kerenidis e Prakash, um dos candidatos mais fortes a uma aceleração exponencial comprovável em QML, não oferece de fato vantagem exponencial sobre algoritmos clássicos. Esse processo ficou conhecido como desquantização. No mesmo ano, McClean et al. \cite{ref10_mcclean2018barren} identificaram o problema dos \textit{barren plateaus}: gradientes que desaparecem exponencialmente em circuitos variacionais aleatórios. Em compensação, surgiram as primeiras provas rigorosas de vantagem. Liu, Arunachalam e Temme (IBM) \cite{ref11_liu2021rigorous} construíram um problema de classificação no qual métodos de kernel quântico oferecem uma aceleração de ponta a ponta com acesso apenas clássico aos dados, assumindo a dificuldade do problema do logaritmo discreto. 
+
+\textbf{4\textsuperscript{a} fase (2022–hoje)}: revisão crítica e vantagem em dados quânticos. O consenso atual é que a vantagem mais promissora está em aprender a partir de dados quânticos, e não de dados clássicos genéricos. Ao mesmo tempo, a área passou a questionar suas próprias métricas. Schuld e Killoran \cite{ref14_schuld2022advantage} observam que o número de artigos de aprendizado de máquina na seção quântica do arXiv passou de poucos por ano no início dos anos 2000 para alguns por dia em 2021, e defendem uma libertação ao menos parcial da ``visão de túnel da vantagem quântica''.
 
 \subsection{Fundamentos físicos (quais fenômenos quânticos são explorados)}
 
+O QML explora quatro fenômenos quânticos.
+
+\textbf{Superposição e espaço de Hilbert exponencial}: um registrador de $n$ qubits vive em um espaço de dimensão $2^{n}$. Por meio de um mapa de características (\textit{feature map}), um dado clássico $x$ é codificado em um estado quântico $\ket{\phi(x)}$, e o modelo opera nesse espaço de alta dimensão. Nos métodos de kernel, os dados são mapeados para um espaço de características quântico, e as entradas do kernel podem ser estimadas como a amplitude de transição de um circuito quântico, isto é, o produto interno $k(x, x') = \lvert \braket{\phi(x) | \phi(x')} \rvert^{2}$. 
+
+\textbf{Emaranhamento}: as camadas entrelaçantes dos circuitos (portas CNOT e CZ) criam correlações entre qubits que não têm equivalente clássico eficiente. Esse é o recurso central nas demonstrações de vantagem com dados quânticos. No experimento do Google \cite{ref13_huang2022experiments}, por exemplo, o limite imposto pelo princípio da incerteza de Heisenberg para observáveis incompatíveis pôde ser superado emaranhando múltiplas cópias de um estado. Há, porém, um ponto crítico: em tarefas pequenas com dados clássicos, remover o emaranhamento de um modelo quântico frequentemente resulta em desempenho igual ou melhor \cite{ref16_bowles2024benchmark}. 
+
+\textbf{Interferência}: a evolução unitária combina amplitudes de probabilidade que se reforçam ou se cancelam. É assim que um circuito parametrizado ``molda'' a distribuição de saída para aproximar a função desejada.
+
+\textbf{Medição e regra de Born}: a saída de um modelo de QML é um valor esperado $\langle O \rangle$, estimado estatisticamente por medições repetidas (shots). No classificador de Farhi e Neven \cite{ref04_farhi2018qnn}, por exemplo, um único operador de Pauli é medido em um qubit de leitura designado. A natureza probabilística da medição introduz ruído de amostragem, e a otimização usa a regra do deslocamento de parâmetros (\textit{parameter-shift rule}) para calcular gradientes no próprio hardware. 
+
 \subsection{Estado da arte: principais resultados e experiências recentes (citar artigos do arXiv)}
+
+\textbf{Vantagem comprovada com dados quânticos}: o resultado experimental mais forte até hoje é o de Huang et al. \cite{ref13_huang2022experiments}, publicado na \textit{Science}. Em experimentos com até 40 qubits supercondutores e 1.300 portas quânticas, os autores demonstraram que uma vantagem quântica substancial pode ser obtida com os processadores ruidosos atuais. A tarefa não é classificar dados clássicos, mas aprender propriedades de sistemas físicos: a vantagem exponencial vale para prever propriedades de sistemas físicos, realizar análise de componentes principais quântica em estados ruidosos e aprender modelos aproximados de dinâmicas físicas. Em 2025, esse resultado foi estendido para a fotônica. Explorando o emaranhamento quântico de variáveis contínuas, Liu et al.~\cite{ref18_liu2025photonic} obtiveram uma enorme vantagem em complexidade amostral em relação a métodos sem recursos emaranhados, mesmo com emaranhamento ruidoso e não ideal. O trabalho foi publicado na \textit{Science} em setembro de 2025. 
+
+\textbf{Vantagem rigorosa com dados clássicos}: para dados clássicos, a principal prova continua sendo a de Liu, Arunachalam e Temme \cite{ref11_liu2021rigorous}. O classificador deles é uma máquina de vetores de suporte convencional que usa um computador quântico tolerante a falhas para estimar a função kernel. A vantagem vale, portanto, para um problema construído especificamente para isso e para hardware que ainda não existe. 
+
+\textbf{Avaliação crítica dos modelos atuais}: o estudo de benchmark mais completo até agora é o de Bowles, Ahmed e Schuld \cite{ref16_bowles2024benchmark}, da Xanadu. Eles desenvolveram um pacote de código aberto baseado no PennyLane e testaram sistematicamente 12 modelos populares de QML em 6 tarefas de classificação binária. A conclusão é que os modelos clássicos de aprendizado de máquina, usados sem ajustes especiais, superam em geral os classificadores quânticos. Os autores alertam ainda que o forte impacto do desenho experimental nos resultados, as pequenas escalas acessíveis hoje e narrativas influenciadas pela comercialização das tecnologias quânticas dificultam conclusões robustas. 
+
+No plano teórico, Cerezo et al. \cite{ref17_cerezo2025barren} mostraram que muitos modelos variacionais que comprovadamente evitam os \textit{barren plateaus} também podem ser simulados classicamente de forma eficiente. Isso põe em dúvida a vantagem desses circuitos sem, contudo, eliminá-la para arquiteturas mais estruturadas.
+
+\textbf{Aplicações recentes}: há aplicações em química e física (revisão de Sajjan et al.~\cite{ref15_sajjan2022qmlchem}) e em problemas climáticos. Na revisão de Ho et al. \cite{ho2024quantumcomputingclimateresilience}, uma QCNN atingiu 80\% de sensibilidade na previsão de enchentes, contra 0\% de métodos clássicos simples. Esse é um resultado em pequena escala, que deve ser lido à luz das críticas de Bowles et al.~\cite{ref16_bowles2024benchmark}.
+
+\textbf{Síntese}: O estado da arte do QML combina vantagens comprovadas no aprendizado de dados quânticos com a ausência, até agora, de vantagem prática demonstrada em dados clássicos. Isso aponta o caminho mais promissor para a área: aplicações em que os dados são de natureza quântica, como os sistemas moleculares da química computacional.
 
 \subsection{Requisitos técnicos para projetos: hardware, software, algoritmos, conhecimentos}
 
+\subsubsection{Hardware}
+
+\textbf{Processadores NISQ}: dispositivos supercondutores (IBM, Google), de íons aprisionados (IonQ, Quantinuum) e fotônicos (Xanadu). A maioria dos experimentos usa de 4 a 30 qubits e circuitos rasos.
+
+\textbf{Simuladores clássicos}: suficientes para modelos de até cerca de 25-30 qubits em um computador pessoal ou em GPU. É assim que a maioria dos estudos é feita.
+
+\textbf{Longo prazo}: os algoritmos com vantagem comprovada sobre dados clássicos (HHL, QSVM com QRAM, o kernel de Liu et al.) exigem computadores tolerantes a falhas.
+
+\subsubsection{Software}
+
+\textbf{PennyLane (Xanadu)} \cite{bergholm2018pennylane}: diferenciação automática de circuitos híbridos e integração com PyTorch e JAX. É a ferramenta usada no benchmark de Bowles et al.~\cite{ref16_bowles2024benchmark}.
+
+\textbf{Qiskit Machine Learning (IBM)}: QSVM, kernels quânticos e QNNs, com execução no Qiskit Runtime.
+
+\textbf{TensorFlow Quantum (Google) e Cirq}: alternativas para a construção e a simulação de modelos de QML.
+
+\textbf{Bibliotecas clássicas}: scikit-learn para modelos de comparação (\textit{baselines}) e redução de dimensionalidade.
+
+\subsubsection{Algoritmos}
+
+\textbf{Métodos de kernel}: QSVM e regressão ridge com kernel quântico.
+
+\textbf{Modelos variacionais}: classificadores variacionais (VQC), QNNs, QCNNs e modelos com recodificação de dados (\textit{data re-uploading}).
+
+\textbf{Modelos generativos}: GANs quânticas e máquinas de Born.
+
+\textbf{Otimizadores}: gradiente com a regra do deslocamento de parâmetros (Adam) ou métodos sem gradiente (COBYLA, SPSA).
+
+\textbf{Pré-processamento}: redução de dimensionalidade (PCA), para adequar os dados ao número de qubits disponível.
+
+\subsubsection{Conhecimentos}
+
+\textbf{Mecânica quântica e computação quântica}: estados, portas, medição e ruído.
+
+\textbf{Álgebra linear}: espaços de Hilbert, produtos internos e operadores unitários.
+
+\textbf{Aprendizado de máquina clássico}: generalização, validação cruzada, regularização e métodos de kernel.
+
+\textbf{Metodologia de benchmark}: comparação justa com modelos clássicos, busca de hiperparâmetros e testes estatísticos, uma lição central do trabalho de Bowles et al.~\cite{ref16_bowles2024benchmark}.
+
+\textbf{Programação}: Python e uso dos SDKs citados.
+
 \subsection{Conexão com a ementa}
+
+O QML se relaciona com praticamente toda a parte de computação da disciplina. Na Unidade 1, ele explora diretamente os recursos quânticos fundamentais: a superposição cria o espaço de características de alta dimensão, o emaranhamento gera correlações entre qubits e a interferência molda a saída do modelo. A trajetória histórica da área, dos algoritmos para computadores tolerantes a falhas aos modelos variacionais NISQ, ilustra a própria evolução da segunda revolução quântica. Na Unidade 2, o QML depende de álgebra linear em espaços complexos: o kernel quântico é um produto interno entre estados, e o modelo é um operador unitário parametrizado. Depende também de estatística e da regra de Born, pois a saída de um classificador é um valor esperado estimado por shots, e a codificação de dados por ângulos de rotação se apoia na trigonometria e na representação na esfera de Bloch.
+
+Nas Unidades 3 e 4, a relação é com circuitos, hardware e programação. Os modelos de QML são circuitos compostos por portas de rotação parametrizadas e camadas de portas CNOT. Eles estão sujeitos às limitações da era NISQ, como ruído e \textit{barren plateaus}, e às estratégias de mitigação de erros. Sua implementação usa exatamente o ecossistema estudado (Qiskit, PennyLane, Cirq): portas parametrizadas, execução no Qiskit Aer e no Qiskit IBM Runtime, e comparação entre simulação local e hardware real. Na Unidade 6, o QML se conecta à discussão sobre vantagem quântica. As demonstrações com dados quânticos \cite{ref13_huang2022experiments, ref18_liu2025photonic} mostram o que já foi comprovado, enquanto a vantagem prática em dados clássicos ainda é uma promessa. Os trabalhos citados também ligam o QML ao sensoriamento e à metrologia quânticos, já que as duas vantagens experimentais envolvem aprender propriedades de sistemas físicos por meio de medições. Assim como na parte de química quântica, a Unidade 5 (comunicação e criptografia) não tem relação direta com o tema.
 
 \section{Análise Comparativa e Integração}
 
 \subsection{Comparação dos requisitos técnicos entre as duas tecnologias}
 
+A química quântica aplicada à captura de CO$_2$ e o aprendizado de máquina
+quântico (QML) partem de problemas muito diferentes: o primeiro busca a
+energia de um sistema físico, o segundo busca generalizar a partir de dados.
+Apesar disso, os artigos analisados mostram que as duas áreas compartilham
+grande parte de sua base técnica. A Tabela~\ref{tab:comparacao} resume a
+comparação.
+
+\begin{table*}[!t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \caption{Comparação dos requisitos técnicos entre a química quântica
+           para captura de CO$_2$ e o aprendizado de máquina quântico.}
+  \label{tab:comparacao}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{0.16\textwidth}
+                  >{\raggedright\arraybackslash}p{0.28\textwidth}
+                  >{\raggedright\arraybackslash}p{0.28\textwidth}
+                  >{\raggedright\arraybackslash}p{0.20\textwidth}}
+    \toprule
+    \textbf{Aspecto} & \textbf{Captura de CO$_2$} & \textbf{QML} &
+    \textbf{Relação} \\
+    \midrule
+    Paradigma & VQE, SQD; QPE no longo prazo & Kernels quânticos, VQC,
+      QNN, QCNN & Convergente \\
+    Entrada do problema & Hamiltoniano molecular obtido por PySCF ou VASP &
+      Conjunto de dados clássico ou quântico & Divergente \\
+    Codificação & Mapeamento de férmions em qubits & Mapa de
+      características (\textit{feature map}) & Divergente \\
+    Circuito & Ansätze químicos (UCCSD, QNP) ou eficientes em hardware &
+      Camadas eficientes em hardware, recodificação de dados &
+      Parcialmente convergente \\
+    Função de custo & Energia $\langle H \rangle$ (princípio variacional) &
+      Função de perda sobre rótulos & Divergente \\
+    Critério de sucesso & Precisão química ($\approx 1$~kcal/mol) &
+      Acurácia e generalização & Divergente \\
+    Qubits utilizados & 4 a 28 & 4 a 30 (até 40 em Huang et al.) &
+      Convergente \\
+    Hardware & Supercondutores IBM; simuladores & Supercondutores,
+      íons aprisionados, fotônicos; simuladores & Convergente \\
+    Software & Qiskit, PySCF, VASP & PennyLane, Qiskit ML, TensorFlow
+      Quantum & Convergente \\
+    Medição & Valor esperado estimado por shots & Valor esperado e
+      kernel estimados por shots & Convergente \\
+    Principais obstáculos & Ruído, profundidade, espaço ativo pequeno &
+      \textit{Barren plateaus}, carga de dados, desquantização &
+      Parcialmente convergente \\
+    Pré-processamento clássico & Intenso (HPC, DFT, espaço ativo) &
+      Moderado (PCA, normalização) & Divergente \\
+    Longo prazo & QPE tolerante a falhas & HHL, QSVM e kernels
+      tolerantes a falhas & Convergente \\
+    Vantagem quântica & Em debate & Comprovada com dados quânticos;
+      em debate com dados clássicos & Convergente \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
 \subsection{Pontos de convergência e complementaridade}
+
+\textbf{Mesmo paradigma computacional.} As duas áreas se apoiam em
+algoritmos variacionais híbridos: um circuito parametrizado é executado no
+processador quântico, o resultado é medido e um otimizador clássico ajusta os
+parâmetros. Essa convergência tem origem histórica. O
+\textit{quantum circuit learning}, um dos trabalhos fundadores do QML
+variacional, foi proposto justamente como alternativa de baixa profundidade
+aos algoritmos baseados no HHL, inspirada em métodos híbridos como o VQE
+\cite{ref05_mitarai2018qcl}. Assim, o VQE usado por Barroca
+\cite{Barroca_2024} e por Rocca \cite{rocca2026mof} e as redes neurais
+quânticas \cite{ref04_farhi2018qnn} são, do ponto de vista técnico, variações
+do mesmo modelo.
+
+\textbf{Mesma escala de hardware.} Os experimentos das duas áreas usam
+processadores NISQ com poucas dezenas de qubits. Na química, os espaços
+ativos variam de 4 a 28 qubits \cite{Barroca_2024, rocca2026mof}; no QML, a
+maioria dos modelos usa de 4 a 30 qubits, e o maior experimento citado usa
+40 \cite{ref13_huang2022experiments}. Em ambas, a maior parte do trabalho é
+feita em simuladores clássicos, e o hardware real é usado para validação.
+
+\textbf{Mesmo ecossistema de software.} Qiskit e PennyLane atendem às duas
+áreas, com integração a bibliotecas científicas em Python: PySCF na química,
+scikit-learn e PyTorch no QML. Um mesmo pesquisador pode, portanto, usar um
+único ambiente de programação para os dois tipos de problema.
+
+\textbf{Medição estatística e ruído de amostragem.} Nas duas áreas, a saída
+do circuito é um valor esperado estimado por medições repetidas. Barroca usou
+1.024 shots por ponto da curva de energia \cite{Barroca_2024}; no QML, cada
+entrada do kernel quântico também é estimada por amostragem, e a robustez a
+esse erro estatístico é parte das provas de vantagem
+\cite{ref11_liu2021rigorous}.
+
+\textbf{Obstáculos de treinabilidade comuns.} O problema dos
+\textit{barren plateaus} \cite{ref10_mcclean2018barren} afeta qualquer
+circuito variacional, seja um ansatz químico ou uma rede neural quântica. Nas
+duas áreas, a resposta é usar circuitos com estrutura adequada ao problema:
+o qubit-ADAPT-VQE reduziu o circuito de 1.610 para 20 portas CNOT
+\cite{Barroca_2024}, e Ho observa que o VQE só funciona bem com um bom ansatz
+inicial \cite{ho2024quantumcomputingclimateresilience}. Os modelos de QML
+enfrentam a mesma tensão. Cerezo et al. mostram que muitas arquiteturas sem
+\textit{barren plateaus} podem ser simuladas classicamente
+\cite{ref17_cerezo2025barren}.
+
+\textbf{Arquiteturas híbridas em que o computador quântico gera dados.}
+Há uma convergência metodológica recente. No SQD, o computador quântico
+apenas amostra configurações eletrônicas, e a diagonalização é feita
+classicamente \cite{rocca2026mof}. De forma análoga, Cerezo et al. propõem
+algoritmos clássicos ``aprimorados por computação quântica'', nos quais o
+hardware quântico é usado em uma fase inicial de aquisição de dados, sem
+laço de otimização híbrido \cite{ref17_cerezo2025barren}. Nas duas áreas, o
+computador quântico tende a ser usado onde é insubstituível: na geração de
+informação intrinsecamente quântica.
+
+\textbf{Mesmo horizonte tolerante a falhas.} Os algoritmos com maior
+garantia teórica nas duas áreas exigem correção de erros: a QPE com
+qubitização para a química \cite{von_Burg_2021}, e o HHL, a QSVM e o kernel de
+Liu et al. para o QML \cite{ref01_harrow2009hhl, ref02_rebentrost2014qsvm,
+ref11_liu2021rigorous}.
+
+\textbf{Mesmo debate sobre a vantagem quântica.} Nenhuma das duas áreas
+demonstrou, até agora, vantagem prática em problemas de interesse
+industrial. Por isso, ambas dependem de comparações rigorosas com métodos
+clássicos: Barroca e Rocca validam seus resultados contra a diagonalização
+exata e o FCI \cite{Barroca_2024, rocca2026mof}, e Bowles et al. mostram que,
+em comparações justas, modelos clássicos simples superam a maioria dos
+classificadores quânticos \cite{ref16_bowles2024benchmark}.
+
+\subsection{Diferenças}
+
+As diferenças estão na origem e na natureza do problema. Na química, o
+problema é definido por um Hamiltoniano físico. O princípio variacional
+garante que a energia calculada é um limite superior da energia exata, e o
+critério de sucesso é absoluto: a precisão química. No QML, não há
+Hamiltoniano de partida. O problema é definido pelos dados, a função de custo
+é uma perda estatística e o sucesso depende da capacidade de generalização,
+que não tem limite garantido.
+
+Essa diferença se reflete na codificação. A química mapeia férmions em
+qubits por transformações exatas e escolhe ansätze que preservam simetrias
+físicas, como o número de partículas no ansatz QNP \cite{rocca2026mof}. O QML
+precisa escolher um mapa de características, e essa escolha determina o
+desempenho do modelo \cite{ref07_schuld2019hilbert}. Reflete-se também no
+pré-processamento clássico. Na química, ele é intenso e exige computação de
+alto desempenho: DFT periódica, seleção de espaço ativo e transformação de
+integrais \cite{rocca2026mof, von_Burg_2021}. No QML, ele se limita em geral
+à normalização e à redução de dimensionalidade dos dados. Por fim, os
+conhecimentos exigidos são distintos: química quântica e ciência de
+materiais, de um lado; teoria estatística do aprendizado e metodologia de
+benchmark, de outro.
+
+\subsection{Síntese}
+
+As duas áreas compartilham o \textit{núcleo técnico} (hardware NISQ,
+circuitos parametrizados, otimização híbrida, medição estatística e SDKs) e
+diferem nas \textit{extremidades}: como o problema entra no circuito e como o
+resultado é avaliado. Essa complementaridade fundamenta o projeto proposto
+neste trabalho. O QML tem suas vantagens mais sólidas quando aprende a partir
+de dados quânticos \cite{ref13_huang2022experiments, ref12_huang2021powerdata},
+e a química quântica é justamente uma fonte natural desses dados. Combinar as
+duas áreas significa usar a química quântica para gerar dados precisos sobre
+a adsorção de CO$_2$, e o QML para aprender e generalizar a partir deles.
 
 \subsection{Mapa de disciplinas do curso que suportam o desenvolvimento em cada área}
 
+As disciplinas do curso foram analisadas quanto à sua relação com os dois
+temas deste trabalho: a química quântica aplicada à captura de CO$_2$ e o
+aprendizado de máquina quântico (QML). A relação foi classificada como
+\textbf{direta}, quando os conceitos da disciplina são usados explicitamente
+nos artigos analisados; \textbf{indireta}, quando a disciplina fornece a base
+conceitual sem ser aplicada diretamente; e \textbf{ausente}, quando não há
+relação identificável. A Tabela~\ref{tab:disciplinas} resume a análise.
+
+\begin{table*}[!t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \caption{Relação entre as disciplinas do curso e os temas estudados.}
+  \label{tab:disciplinas}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{0.20\textwidth}
+                  >{\centering\arraybackslash}p{0.07\textwidth}
+                  >{\centering\arraybackslash}p{0.07\textwidth}
+                  >{\raggedright\arraybackslash}p{0.58\textwidth}}
+    \toprule
+    \textbf{Disciplina} & \textbf{CO$_2$} & \textbf{QML} &
+    \textbf{Justificativa} \\
+    \midrule
+    Tendências em Tecnologias Quânticas & Direta & Direta &
+      Estado da arte das duas áreas: experimentos recentes em hardware
+      \cite{Barroca_2024, rocca2026mof, ref13_huang2022experiments}, o debate
+      sobre a vantagem quântica \cite{ref16_bowles2024benchmark} e o papel da
+      indústria (IBM, Google, Microsoft). \\
+    Introdução às Tecnologias Quânticas & Indireta & Indireta &
+      Contextualização na segunda revolução quântica; os dois temas se
+      enquadram nos pilares de computação e simulação quântica. \\
+    Análise de Complexidade Computacional & Direta & Direta &
+      Química: custo exponencial do FCI e custo da QPE em portas Toffoli
+      \cite{von_Burg_2021}. QML: desquantização \cite{ref09_tang2019dequant},
+      prova de vantagem baseada no logaritmo discreto
+      \cite{ref11_liu2021rigorous} e simulabilidade clássica
+      \cite{ref17_cerezo2025barren}. \\
+    Álgebra Linear Aplicada à Computação Quântica & Direta & Direta &
+      Química: Hamiltoniano como matriz hermitiana e diagonalização no SQD
+      \cite{rocca2026mof}. QML: kernel quântico como produto interno e modelos
+      como operadores unitários parametrizados. \\
+    Mecânica Quântica Conceitual & Direta & Direta &
+      Superposição, emaranhamento, interferência, medição e regra de Born
+      fundamentam os dois temas. \\
+    Mecânica Quântica Aplicada & Direta & Indireta &
+      Química: equação de Schrödinger, aproximação de Born--Oppenheimer,
+      correlação eletrônica e estados de spin \cite{rocca2026mof}. QML:
+      aprendizado de propriedades de sistemas físicos
+      \cite{ref13_huang2022experiments}. \\
+    Introdução ao Qiskit & Direta & Direta &
+      Qiskit e Qiskit Runtime nos cálculos em hardware
+      \cite{Barroca_2024, rocca2026mof}; Qiskit Machine Learning para QSVM e
+      QNNs. \\
+    Algoritmos Quânticos e Programação & Direta & Direta &
+      Química: VQE, SQD e QPE \cite{Barroca_2024, rocca2026mof,
+      von_Burg_2021}. QML: HHL, QSVM, QNNs e kernels quânticos
+      \cite{ref01_harrow2009hhl, ref02_rebentrost2014qsvm,
+      ref04_farhi2018qnn}. \\
+    Técnicas de Construção de Algoritmos Quânticos & Direta & Direta &
+      Química: escolha de ansatz (UCCSD, qubit-ADAPT-VQE, QNP), mapeamento de
+      férmions em qubits e qubitização \cite{Barroca_2024, rocca2026mof,
+      von_Burg_2021}. QML: mapas de características, QCNN e regra do
+      deslocamento de parâmetros \cite{ref08_cong2019qcnn,
+      ref05_mitarai2018qcl}. \\
+    Introdução à Informação e Comunicação Quântica & Ausente & Indireta &
+      Sem aplicação direta na química. No QML, o emaranhamento como recurso e
+      a memória quântica fundamentam a vantagem com dados quânticos
+      \cite{ref13_huang2022experiments, ref18_liu2025photonic}. \\
+    Teoria e Simulação de Sistemas Quânticos & Direta & Direta &
+      Química: simulação da estrutura eletrônica e validação em simuladores
+      \cite{Barroca_2024, rocca2026mof}. QML: testes em simuladores e
+      reconhecimento de fases quânticas pela QCNN \cite{ref08_cong2019qcnn}. \\
+    Projeto Integrado em Computação Quântica (I e II) & Direta & Direta &
+      Espaço para desenvolver o projeto proposto, que combina os dois temas:
+      a química quântica gera dados de adsorção de CO$_2$ e o QML aprende a
+      partir deles. \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+Das doze disciplinas analisadas, dez têm relação direta com a química
+quântica aplicada à captura de CO$_2$ e nove com o QML. Todas as nove disciplinas com relação direta com o QML também se
+relacionam diretamente com a química quântica, o que confirma que ambos
+compartilham a mesma base técnica. As disciplinas de fundamentos (Álgebra
+Linear, Mecânica Quântica Conceitual e Análise de Complexidade) fornecem a
+linguagem matemática e os argumentos de vantagem. As disciplinas de
+programação e algoritmos (Introdução ao Qiskit, Algoritmos Quânticos e
+Programação, e Técnicas de Construção de Algoritmos Quânticos) fornecem as
+ferramentas práticas. As diferenças se concentram em duas disciplinas. A
+Mecânica Quântica Aplicada é essencial para a química, pois descreve o
+sistema físico estudado, mas é apenas indireta para o QML. A Introdução à
+Informação e Comunicação Quântica não tem aplicação na química, mas
+fundamenta as vantagens do QML com dados quânticos. Por fim, as disciplinas
+de Projeto Integrado são o espaço natural para desenvolver o projeto que
+combina os dois temas.
 
 \section{Proposta de Projeto Prático}
 
 \subsection{Descrição de uma ideia de projeto que conecte as duas tecnologias}
 
+\textbf{Título:} \textit{Q-Sorb: triagem acelerada de sorventes de \ce{CO2}
+com química quântica e aprendizado de máquina quântico.}
+
+A triagem computacional de materiais para captura de \ce{CO2} enfrenta um
+dilema entre escala e precisão. Métodos clássicos rápidos, como campos de
+força e DFT, permitem avaliar centenas de milhares de estruturas
+\cite{boyd2019mof}, mas sua precisão é limitada justamente nos sítios
+metálicos abertos, onde a escolha do funcional altera significativamente a
+energia de adsorção \cite{rocca2026mof}. Métodos que tratam a correlação
+eletrônica de forma rigorosa, por sua vez, são caros demais para serem
+aplicados a cada candidato \cite{Barroca_2024, von_Burg_2021}.
+
+O projeto propõe um fluxo de trabalho que combina as duas tecnologias. A
+\textbf{química quântica} gera energias de ligação precisas para um conjunto
+pequeno de sítios metálicos, e o \textbf{aprendizado de máquina quântico} é
+treinado sobre esses dados para prever as energias de novos sítios a um
+custo muito menor. Os modelos de QML aprendem, portanto, a partir de dados de
+origem quântica, cenário em que a literatura indica maior potencial para o
+QML \cite{ref12_huang2021powerdata}.
+
+O projeto se apoia no modelo de Barroca et al.\ \cite{Barroca_2024}: um único
+íon metálico, representando o sítio metálico aberto de uma MOF, interagindo
+com \ce{CO2}, \ce{N2} ou \ce{H2O}. Para garantir a viabilidade, o projeto se
+restringe a íons de \textbf{camada fechada} (\ce{Mg^{2+}}, \ce{Zn^{2+}},
+\ce{Ca^{2+}}, \ce{Be^{2+}} e \ce{Al^{3+}}). Esses íons não têm elétrons
+desemparelhados, o que evita as dificuldades de convergência e de escolha do
+estado de spin dos metais de transição de camada aberta \cite{rocca2026mof}.
+O \ce{Al^{3+}} foi incluído por ser o metal das MOFs estudadas por
+Greene-Diniz et al.~\cite{greenediniz2022mof} e Boyd et al.~\cite{boyd2019mof}.
+
+Os espaços ativos são pequenos (de 10 a 12 qubits) e podem ser resolvidos de
+forma exata em um computador clássico. Por isso, os rótulos do conjunto de
+dados são calculados por diagonalização exata no espaço ativo (CASCI), e o
+VQE é usado em um subconjunto dos pontos para demonstrar que reproduz esses
+resultados. O projeto não pretende, portanto, demonstrar vantagem quântica.
+Seu objetivo é construir e validar um fluxo de trabalho completo, que se
+tornaria relevante em espaços ativos maiores, nos quais a solução exata
+deixa de ser possível.
+
+O fluxo de trabalho tem cinco etapas:
+
+\begin{enumerate}
+  \item \textbf{Reprodução da referência:} cálculo das curvas de energia
+        potencial de \ce{Mg^{2+}} com \ce{CO2}, \ce{N2} e \ce{H2O} por VQE em
+        simulador, comparadas com os resultados de Barroca et al.
+        \cite{Barroca_2024}.
+  \item \textbf{Geração do conjunto de dados:} curvas de energia potencial
+        calculadas por CASCI no PySCF para os cinco íons e as três moléculas,
+        com 12 distâncias por curva (de 0,3 a 3,6~\AA). Isso resulta em cerca
+        de 180 pontos de dados e 15 energias de ligação.
+  \item \textbf{Construção dos descritores:} carga e raio iônico do metal,
+        distância metal--molécula e energias orbitais, reduzidos a 4--6
+        variáveis.
+  \item \textbf{Treinamento e avaliação dos modelos:} regressão com kernel
+        quântico e regressor variacional (VQC), comparados com modelos
+        clássicos de referência. A avaliação usa validação cruzada do tipo
+        \textit{leave-one-metal-out}: o modelo é treinado com quatro íons e
+        testado no quinto.
+  \item \textbf{Triagem:} ordenação dos íons pela energia de ligação do
+        \ce{CO2} e pela seletividade em relação à água,
+        $\Delta E_{\mathrm{sel}} = E_{\mathrm{lig}}(\ce{CO2}) -
+        E_{\mathrm{lig}}(\ce{H2O})$, critério relacionado ao problema da
+        captura em gás de exaustão úmido \cite{boyd2019mof}. A ordenação
+        prevista pelos modelos é comparada com a ordenação obtida por CASCI.
+\end{enumerate}
+
 \subsection{Objetivos, escopo e viabilidade no contexto do curso}
+
+\textbf{Objetivo geral:} construir e validar um fluxo de trabalho que use
+dados de química quântica para treinar modelos de QML capazes de ordenar
+sítios metálicos quanto à adsorção de \ce{CO2}, comparando seu desempenho com
+o de modelos clássicos equivalentes.
+
+\textbf{Objetivos específicos:}
+\begin{enumerate}
+  \item[O1.] Reproduzir em simulador as curvas de energia potencial de
+        \ce{Mg^{2+}} com \ce{CO2}, \ce{N2} e \ce{H2O} obtidas por Barroca et
+        al.\ \cite{Barroca_2024}.
+  \item[O2.] Construir um conjunto de dados de energias de ligação para cinco
+        íons de camada fechada, validando por VQE um subconjunto dos pontos.
+  \item[O3.] Comparar o erro médio absoluto e a qualidade da ordenação dos
+        modelos de QML e dos modelos clássicos, por validação cruzada
+        \textit{leave-one-metal-out}.
+  \item[O4.] Executar um experimento reduzido em hardware real e compará-lo
+        com simulações ideais e com modelo de ruído.
+  \item[O5.] Discutir criticamente os resultados à luz das boas práticas de
+        benchmark de Bowles et al.\ \cite{ref16_bowles2024benchmark}.
+\end{enumerate}
+
+\textbf{Escopo.} O projeto inclui cinco íons de camada fechada, espaços
+ativos de 10 a 12 qubits, rótulos calculados por CASCI e validados por VQE,
+modelos de QML de 4 a 6 qubits e um experimento reduzido em hardware real.
+Ficam fora do escopo os metais de transição de camada aberta, a simulação
+periódica das MOFs, algoritmos tolerantes a falhas e qualquer afirmação de
+vantagem quântica. Como o modelo de íon isolado superestima a energia de
+ligação em relação aos valores experimentais \cite{Barroca_2024}, os
+resultados devem ser interpretados como uma ordenação relativa, e não como
+previsões quantitativas do desempenho de materiais reais.
+
+\textbf{Viabilidade.} O projeto é viável no contexto do curso por quatro
+razões:
+\begin{itemize}
+  \item \textbf{Custo computacional baixo:} Barroca et al.\ executaram o
+        qubit-ADAPT-VQE em espaços ativos de 10 a 11 qubits em um notebook
+        comum, em poucos segundos por ponto \cite{Barroca_2024}. Os cálculos
+        CASCI e os modelos de QML de 4 a 6 qubits também rodam em minutos em
+        um computador pessoal.
+  \item \textbf{Uso limitado de hardware real:} o experimento em hardware se
+        restringe a poucas execuções (por exemplo, um ponto de energia por
+        VQE e um bloco pequeno da matriz de kernel), compatíveis com o acesso
+        gratuito ou acadêmico à plataforma IBM Quantum.
+  \item \textbf{Ferramentas abertas:} todo o software sugerido é gratuito e
+        de código aberto.
+  \item \textbf{Metodologia já validada:} as duas metades do projeto
+        reproduzem métodos publicados \cite{Barroca_2024,
+        ref16_bowles2024benchmark}, o que reduz o risco técnico.
+\end{itemize}
+
+O principal risco é o tamanho reduzido do conjunto de dados, que limita as
+conclusões estatísticas sobre os modelos. A validação cruzada
+\textit{leave-one-metal-out} reduz esse risco ao impedir que pontos de uma
+mesma curva apareçam ao mesmo tempo no treinamento e no teste. O cronograma
+sugerido distribui o trabalho em doze semanas:
+
+\begin{itemize}
+  \item \textbf{Semanas 1--2:} reprodução das curvas de \ce{Mg^{2+}} por VQE
+        (objetivo O1).
+  \item \textbf{Semanas 3--5:} geração do conjunto de dados por CASCI e
+        validação por VQE (objetivo O2).
+  \item \textbf{Semanas 6--9:} treinamento e avaliação dos modelos quânticos e
+        clássicos (objetivo O3).
+  \item \textbf{Semanas 10--12:} experimento em hardware real, análise crítica
+        e redação (objetivos O4 e O5).
+\end{itemize}
 
 \subsection{Ferramentas e frameworks sugeridos (Qiskit, Cirq, simuladores etc.)}
 
+\begin{itemize}
+  \item \textbf{Química clássica:} PySCF, para integrais moleculares,
+        Hartree--Fock, seleção do espaço ativo e cálculos CASCI.
+  \item \textbf{Química quântica:} Qiskit Nature, para o mapeamento do
+        Hamiltoniano em qubits e a implementação do VQE. O Qiskit Nature é
+        mantido pela comunidade e deve ser usado com versões compatíveis do
+        Qiskit, fixadas em um arquivo de requisitos. O módulo \texttt{qchem}
+        do PennyLane é uma alternativa.
+  \item \textbf{Aprendizado de máquina quântico:} Qiskit Machine Learning,
+        para kernels quânticos e regressores variacionais, ou PennyLane
+        \cite{bergholm2018pennylane}.
+  \item \textbf{Modelos clássicos de referência:} scikit-learn (processo
+        gaussiano, floresta aleatória e regressão ridge com kernel).
+  \item \textbf{Simuladores:} Qiskit Aer, com simulação ideal e com modelos de
+        ruído dos processadores reais. O Cirq pode ser usado como alternativa
+        para verificar os circuitos em outro framework.
+  \item \textbf{Hardware real:} processadores supercondutores da IBM, via
+        Qiskit IBM Runtime, com mitigação de erros de leitura.
+  \item \textbf{Reprodutibilidade:} Python, Jupyter e controle de versão com
+        Git, com código e dados publicados em repositório aberto.
+\end{itemize}
+
 \subsection{Indicação de quais disciplinas do curso seriam necessárias para executá-lo}
 
+A execução do projeto mobiliza praticamente todo o curso. As disciplinas se
+agrupam conforme a etapa do projeto em que são necessárias:
 
-\section{Conclusão (aprox. 200–300 palavras)}
+\begin{itemize}
+  \item \textbf{Fundamentos (todas as etapas):} \textit{Mecânica Quântica
+        Conceitual} e \textit{Álgebra Linear Aplicada à Computação Quântica},
+        para compreender estados, operadores, o Hamiltoniano como matriz
+        hermitiana e o kernel quântico como produto interno.
+  \item \textbf{Química quântica (etapas 1 e 2):} \textit{Mecânica Quântica
+        Aplicada}, para a estrutura eletrônica e a correlação eletrônica;
+        \textit{Teoria e Simulação de Sistemas Quânticos}, para a simulação do
+        Hamiltoniano molecular e o uso de simuladores.
+  \item \textbf{Implementação (etapas 1 a 4):} \textit{Introdução ao Qiskit} e
+        \textit{Algoritmos Quânticos e Programação}, para implementar o VQE e
+        os modelos de QML; \textit{Técnicas de Construção de Algoritmos
+        Quânticos}, para escolher ansätze, mapas de características e
+        estratégias de otimização.
+  \item \textbf{Avaliação crítica (etapas 4 e 5):} \textit{Análise de
+        Complexidade Computacional}, para discutir custo computacional e
+        simulabilidade clássica; \textit{Tendências em Tecnologias
+        Quânticas}, para situar os resultados no estado da arte.
+  \item \textbf{Integração:} \textit{Projeto Integrado em Computação
+        Quântica}, que oferece o espaço formal para desenvolver o projeto do
+        início ao fim.
+\end{itemize}
+
+Apenas a disciplina \textit{Introdução à Informação e Comunicação Quântica}
+não é necessária para a execução do projeto. Os temas de comunicação e
+criptografia não fazem parte de sua metodologia.
+
+
+\section{Conclusão}
 
 \subsection{Síntese dos achados e reflexão sobre o potencial das tecnologias quânticas}
 
+Este trabalho analisou duas aplicações da computação quântica: a simulação
+de materiais para captura de \ce{CO2} e o aprendizado de máquina quântico.
+Na primeira, os artigos analisados mostram que já é possível calcular, em
+hardware real, a interação do \ce{CO2} com sítios metálicos de MOFs, com
+resultados compatíveis com métodos clássicos de referência
+\cite{Barroca_2024, rocca2026mof}. A precisão química em sistemas realistas,
+porém, ainda depende de computadores tolerantes a falhas, com milhares de
+qubits lógicos \cite{von_Burg_2021}. No QML, a vantagem quântica foi
+comprovada no aprendizado de dados de origem quântica
+\cite{ref13_huang2022experiments}, mas não em dados clássicos, nos quais
+modelos clássicos simples ainda superam a maioria dos modelos quânticos
+\cite{ref16_bowles2024benchmark}.
+
+A análise comparativa mostrou que as duas áreas compartilham o mesmo núcleo
+técnico: circuitos parametrizados, otimização híbrida, medição estatística,
+hardware NISQ e os mesmos frameworks de programação. Elas diferem na forma
+como o problema é codificado e como o resultado é avaliado. Essa
+complementaridade fundamentou o projeto proposto. Nele, a química quântica
+fornece dados precisos sobre a adsorção de \ce{CO2}, e o QML aprende a partir
+deles para acelerar a triagem de sorventes, em uma versão viável em
+simulador no contexto do curso.
+
+O potencial das tecnologias quânticas deve, portanto, ser avaliado com
+realismo. Em ambas as áreas, o estado atual é de validação metodológica, e
+não de vantagem prática. Ainda assim, a captura de carbono é um dos problemas
+em que essa vantagem tende a surgir primeiro, pois envolve sistemas
+intrinsecamente quânticos que os métodos clássicos descrevem mal. Os avanços
+recentes em correção de erros \cite{acharya2025below} sugerem que os fluxos de
+trabalho desenvolvidos hoje poderão, nas próximas décadas, contribuir de forma
+concreta para o enfrentamento das mudanças climáticas.
+
+\section{Declaração de uso de inteligência artificial}
+
+Este trabalho foi elaborado com o apoio do assistente de inteligência
+artificial Claude (modelo Claude Opus 5.5, da Anthropic), utilizado entre 14 e
+23 de novembro de 2026 em três frentes. Na \textbf{pesquisa}, a ferramenta
+foi usada para sugerir os dois temas do trabalho e a estrutura do texto, para
+localizar artigos científicos por meio de busca na web e para resumir os
+artigos principais (Bui et al., Boyd et al., Barroca et al., Rocca et al.,
+von Burg et al.\ e Ho et al.), com base na leitura dos textos completos
+disponíveis em acesso aberto. Na \textbf{redação}, a ferramenta produziu
+rascunhos de seções em português (estado da arte, fundamentos físicos,
+análise comparativa, proposta de projeto e conclusão), traduções de trechos
+do inglês e a relação entre os temas e as disciplinas do curso. No
+\textbf{suporte ao \LaTeX}, foi usada para gerar entradas \BibTeX, converter
+equações químicas para o pacote \texttt{mhchem}, formatar tabelas, corrigir
+erros de compilação e revisar o texto final (referências, ortografia e
+consistência). Todo o conteúdo gerado foi revisado e editado pelo
+autor, que assume integral responsabilidade pelo texto final. Os principais comandos
+(\textit{prompts}) utilizados estão listados a seguir, na forma original em
+inglês, com ajustes mínimos de redação.
+
+\subsection*{Pesquisa}
+\begin{enumerate}
+  \item \textit{``I need to do a final paper for a quantum computing class
+        [\ldots] identify two research subjects in quantum computing [\ldots]
+        I don't want you to write the whole paper, just suggest two subjects
+        and the paper structure, with the scientific references and
+        identifying the common technologies, and suggest a new work that
+        could combine the two.''}
+  \item \textit{``Can you suggest a few scientific articles that describe the
+        problem of capturing CO2 and its applications in the industry, and
+        how classical computing is used and how quantum computing can be
+        helpful?''}
+  \item \textit{``The paper instructions mention a `contextualization of the
+        second quantum revolution', are there any papers or
+        articles referencing this?''}
+  \item \textit{``Can you give me a summary of the Bui article? I want:
+        description of the CO2 capture problem, history of development,
+        different technologies being used and their development level and
+        the chemical process (equations) involved.''}
+  \item \textit{``Now I need a summary of how the CCS problem has been
+        investigated using both classical and quantum computing, summarizing
+        from the papers by Boyd, Barroca, von Burg, Rocca, Ho. I need: summary
+        of the classical computing approach, summary of the quantum computing
+        approach, quantum phenomena explored in the research and quantum
+        computing technologies used.''}
+  \item \textit{``Give me a more detailed summary of the Boyd paper. What was
+        the problem they were trying to solve and what was the approach and
+        what was the result?''}
+  \item \textit{``I need to be able to actually implement this project, is it
+        realistically doable in a simulator like Qiskit?''}
+\end{enumerate}
+
+\subsection*{Redação}
+\begin{enumerate}
+  \setcounter{enumi}{7}
+  \item \textit{``Give me [\ldots] two paragraphs linking the second
+        revolution to papers 2 and 3.''}
+  \item \textit{``Give a more detailed explanation of the limitation of the
+        classical approach and why the quantum approach (Barroca et al.) is
+        advantageous in one or two paragraphs.''}
+  \item \textit{``Based on the four quantum papers, give me the state of the
+        art of the research.''}
+  \item \textit{``This is the description in Portuguese of the class I am
+        taking. The professor wants us to identify which subjects from this
+        description are related to the four quantum papers cited.''}
+  \item \textit{``Now let's do the quantum machine learning part. I want to
+        describe the history of QML and cite some papers, preferably from
+        arXiv. In addition, I want the text for the following four parts (in
+        Portuguese): fundamentos físicos, estado da arte, requisitos técnicos
+        para projetos, conexão com a ementa.''}
+  \item \textit{``Now let's do the comparative analysis of both the CO2 topic
+        and the QML topic. Compare the technical requirements between the two
+        areas (relying on the cited papers) and point out the similar or
+        convergent characteristics between them.''}
+  \item \textit{``Now we need to identify the different classes in the entire
+        course that relate to both the CO2 capture work and quantum machine
+        learning. Identify which class relates to which subject.''}
+  \item \textit{``Now let's write out the practical project proposal that
+        combines both technologies: accelerated triage of CO2 sorbents using
+        QML.''} Em seguida: \textit{``Let's adjust the text to have the
+        minimal version proposed only.''}
+  \item \textit{``Now let's write the conclusion.''}
+\end{enumerate}
+
+\subsection*{Suporte ao \LaTeX}
+\begin{enumerate}
+  \setcounter{enumi}{16}
+  \item \textit{``Give me a \BibTeX for the third article''}; \textit{``Give me
+        the \BibTeX entries for the articles Bui, Boyd et al., Rocca et
+        al.''}; \textit{``Give me the \BibTeX for all references.''}
+  \item \textit{``Convert all equations into \LaTeX mhchem.''}
+  \item \textit{``Give me these equations in \LaTeX format: [kernel
+        quântico]''} e \textit{``Can I get the inline version of the quantum
+        kernel using braket?''}
+  \item \textit{``Let's rework this section `Requisitos Técnicos' for the CO2
+        part to align with the same section for QML, separating into the four
+        subsections (hardware, software, algorithms and knowledge).''}
+  \item \textit{``\LaTeX says I have to put longtable in one column mode.''}
+  \item \textit{``I want to merge the equations into Table 1, matching the
+        technology with the equations.''}
+  \item \textit{``Now I need to add a section on AI usage disclosure.''}
+  \item \textit{``Let's do a final review. Check for incorrect references,
+        broken text etc.''} Em seguida: \textit{``Yes please apply all fixes
+        and send me the .tex.''}
+\end{enumerate}
 
 \bibliographystyle{IEEEtran}
 \bibliography{referencias}
