@@ -339,14 +339,14 @@
     \foreach \b [count=\i] in {1,0,1} {
       \node[bit,fill=verdeq!20] (s\i) at (2.9+0.6*\i,0) {\b};
     }
-    \node[above=2pt of s2,font=\small] {saída $f(x)$ ($n$ bits)};
+    \node[above=2pt of s2,font=\small] {saída $f(x)$ ($m$ bits)};
     \draw[-Stealth,very thick] (f.east) -- (s1.west);
   \end{tikzpicture}
 
   \vspace{0.5cm}
   \begin{itemize}
-    \item $f: \bits^n \to \bits^n$ -- entra uma sequência de $n$ bits,
-          sai outra sequência de $n$ bits.
+    \item $f: \bits^n \to \bits^m$, com $m \geq n$ -- entra uma sequência
+          de $n$ bits, sai outra sequência de $m$ bits (no nosso exemplo, $m = n = 3$).
     \item Não sabemos \emph{como} $f$ é calculada: só podemos
           \textbf{consultá-la} (perguntar ``quanto vale $f(x)$?'').
     \item Custo de um algoritmo $=$ \textbf{número de consultas} a $f$.
@@ -399,7 +399,7 @@
   \begin{columns}[T]
     \column{0.48\textwidth}
     \begin{block}{$s = 0^n$ : função 1-para-1}
-      Cada entrada tem uma saída diferente (permutação).
+      Cada entrada tem uma saída diferente ($f$ injetora; permutação se $m=n$).
       \begin{center}
       \begin{tikzpicture}[p/.style={circle,fill=azulq,inner sep=1.8pt}]
         \foreach \i in {1,...,6} {
@@ -433,7 +433,7 @@
 \begin{frame}{Definição formal do problema de Simon}
   \begin{block}{Problema de Simon}
     \textbf{Entrada:} acesso, por oráculo, a uma função
-    $f:\bits^n \to \bits^n$.\\[0.2cm]
+    $f:\bits^n \to \bits^m$, com $m \geq n$.\\[0.2cm]
     \textbf{Promessa:} existe $s \in \bits^n$ tal que, para todos
     $x, y \in \bits^n$,
     \[
@@ -552,16 +552,24 @@
   \end{algorithm}
 \end{frame}
 
-\begin{frame}[fragile]{Solução clássica em C (1/2): o oráculo e o programa}
-  \lstinputlisting[language=C,firstline=4,lastline=12,firstnumber=4,basicstyle=\ttfamily\fontsize{6.5}{7.6}\selectfont]{codigo/simon_classico.c}
-  \lstinputlisting[language=C,firstline=33,lastline=41,firstnumber=33,basicstyle=\ttfamily\fontsize{6.5}{7.6}\selectfont]{codigo/simon_classico.c}
-  \footnotesize O oráculo esconde $s$ e conta as consultas. Uso:
-  \texttt{./simon 3 110} $\to$ \texttt{s encontrado = 110 (5 consultas)}
+\begin{frame}[fragile]{Solução clássica em C (1/3): oráculo e limite de $n$}
+  \lstinputlisting[language=C,firstline=7,lastline=24,firstnumber=7]{codigo/simon_classico.c}
+  \footnotesize O oráculo esconde $s$ e conta as consultas. \texttt{n\_maximo()} usa
+  \texttt{sizeof} para garantir que $2^n$ cabe em \texttt{unsigned long} e que a
+  tabela de $2^n$ posições \texttt{long} cabe em \texttt{size\_t}
+  (em Linux 64 bits: $n \leq 60$).
 \end{frame}
 
-\begin{frame}[fragile]{Solução clássica em C (2/2): busca por colisão}
-  \lstinputlisting[language=C,firstline=14,lastline=31,firstnumber=14]{codigo/simon_classico.c}
+\begin{frame}[fragile]{Solução clássica em C (2/3): busca por colisão}
+  \lstinputlisting[language=C,firstline=26,lastline=43,firstnumber=26]{codigo/simon_classico.c}
   \footnotesize Tempo $O(2^n)$ no pior caso e memória $O(2^n)$ para a tabela \texttt{visto}.
+\end{frame}
+
+\begin{frame}[fragile]{Solução clássica em C (3/3): programa principal}
+  \lstinputlisting[language=C,firstline=46,lastline=67,firstnumber=46,basicstyle=\ttfamily\fontsize{6.5}{7.6}\selectfont]{codigo/simon_classico.c}
+  \footnotesize Uso: \texttt{./simon 3 110} $\to$ \texttt{s encontrado = 110 (5 consultas)}.
+  Entradas inválidas ($n$ fora do limite, $s$ com mais de $n$ bits, falta de memória)
+  são rejeitadas.
 \end{frame}
 
 \begin{frame}{Complexidade da solução clássica}
@@ -624,8 +632,8 @@
 \begin{frame}{Solução quântica: o oráculo $U_f$ e o circuito}
   \begin{itemize}
     \item O oráculo precisa ser \textbf{reversível} (unitário):
-          \[ U_f\ket{x}\ket{y} = \ket{x}\ket{y \xor f(x)} \]
-    \item Com $y = 0^n$: $U_f\ket{x}\ket{0^n} = \ket{x}\ket{f(x)}$.
+          \[ U_f\ket{x}\ket{y} = \ket{x}\ket{y \xor f(x)},\qquad x\in\bits^n,\ y\in\bits^m \]
+    \item Com $y = 0^m$: $U_f\ket{x}\ket{0^m} = \ket{x}\ket{f(x)}$.
   \end{itemize}
   \centering
   \begin{quantikz}[row sep=0.5cm, column sep=0.55cm]
@@ -634,19 +642,19 @@
       & \gate[2]{U_f} \slice{$\ket{\psi_2}$}
       & \gate{H^{\otimes n}} \slice{$\ket{\psi_3}$}
       & \meter{} & \rstick{$y$} \\
-    \lstick{$\ket{0}^{\otimes n}$} & \qwbundle{n} & & & & &
+    \lstick{$\ket{0}^{\otimes m}$} & \qwbundle{m} & & & & &
   \end{quantikz}
 
-  \small Registrador de cima: entrada $x$ \quad$\cdot$\quad
-  Registrador de baixo: saída $f(x)$ \quad$\cdot$\quad
+  \small Cima: entrada $x$ ($n$ qubits) \quad$\cdot$\quad
+  Baixo: saída $f(x)$ ($m$ qubits) \quad$\cdot$\quad
   \textbf{1 consulta por execução}
 \end{frame}
 
 \begin{frame}{Desenvolvimento matemático (1/2)}
   \begin{align*}
-    \ket{\psi_0} &= \ket{0^n}\ket{0^n} \\
+    \ket{\psi_0} &= \ket{0^n}\ket{0^m} \\
     \ket{\psi_1} &= \big(H^{\otimes n}\otimes I\big)\ket{\psi_0}
-                  = \frac{1}{\sqrt{2^n}}\sum_{x\in\bits^n}\ket{x}\ket{0^n} \\
+                  = \frac{1}{\sqrt{2^n}}\sum_{x\in\bits^n}\ket{x}\ket{0^m} \\
     \ket{\psi_2} &= U_f\ket{\psi_1}
                   = \frac{1}{\sqrt{2^n}}\sum_{x\in\bits^n}\ket{x}\ket{f(x)} \\
     \ket{\psi_3} &= \big(H^{\otimes n}\otimes I\big)\ket{\psi_2}
@@ -713,7 +721,7 @@
       \Ensure a chave $s$
       \State $Y \gets \emptyset$
       \Repeat
-        \State prepare $\ket{0^n}\ket{0^n}$
+        \State prepare $\ket{0^n}\ket{0^m}$
         \State aplique $H^{\otimes n}$ ao 1º registrador
         \State aplique $U_f$ \Comment{1 consulta}
         \State aplique $H^{\otimes n}$ ao 1º registrador
@@ -730,6 +738,7 @@
   \lstinputlisting[language=Python,firstline=1,lastline=17]{codigo/simon_qiskit.py}
   \footnotesize Esta construção implementa $f(x) = x$ se $x_i=0$ e
   $f(x) = x\xor s$ se $x_i=1$ ($i$ = posição do bit 1 mais baixo de $s$).
+  Aqui usamos $m = n$.
 \end{frame}
 
 \begin{frame}[fragile]{Solução quântica em Qiskit (2/3): circuito e execução}

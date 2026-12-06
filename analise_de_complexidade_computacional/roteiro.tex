@@ -45,17 +45,17 @@
 \section*{Orientações gerais}
 
 \begin{itemize}
-  \item A apresentação tem \textbf{53 slides} (arquivo \texttt{apresentacao.pdf}).
+  \item A apresentação tem \textbf{54 slides} (arquivo \texttt{apresentacao.pdf}).
         A numeração abaixo é a mesma que aparece no canto inferior direito de
         cada slide.
   \item Cada seção começa com um slide de abertura que mostra o nome de quem
         vai apresentar. Use esse slide para a troca de apresentador.
   \item Os tempos são \emph{sugestões} para uma apresentação de cerca de
         \textbf{45 minutos}. Se o tempo disponível for menor, os slides
-        5, 17, 22, 32, 40 e 49 podem ser passados rapidamente.
+        5, 17, 23, 33, 41 e 50 podem ser passados rapidamente.
   \item Um exemplo percorre toda a apresentação: $n = 3$ e chave secreta
         $s = 110$. Todos devem conhecer a tabela dessa função
-        (slide 43), pois ela aparece nas seções 2, 3 e 5.
+        (slide 44), pois ela aparece nas seções 2, 3 e 5.
   \item Os nomes dos integrantes ficam no arquivo \texttt{integrantes.tex} e
         são usados tanto nos slides quanto neste roteiro.
 \end{itemize}
@@ -68,9 +68,9 @@
   \midrule
   \integranteA & 1 -- Histórico (+ abertura)                     & 1--8   & 7 min \\
   \integranteB & 2 -- Funcionamento e aplicações práticas         & 9--18  & 9 min \\
-  \integranteC & 3 -- Pseudocódigo e análise de complexidade      & 19--33 & 12 min \\
-  \integranteD & 4 -- Desempenho comparado                       & 34--41 & 8 min \\
-  \integranteE & 5 -- Exemplos; 6 -- Referências (+ conclusão)    & 42--53 & 9 min \\
+  \integranteC & 3 -- Pseudocódigo e análise de complexidade      & 19--34 & 13 min \\
+  \integranteD & 4 -- Desempenho comparado                       & 35--42 & 8 min \\
+  \integranteE & 5 -- Exemplos; 6 -- Referências (+ conclusão)    & 43--54 & 9 min \\
   \bottomrule
 \end{tabular}
 \end{center}
@@ -205,7 +205,9 @@ Apenas anunciar o início da seção.
 
 \slide{12}{A função do problema: uma caixa-preta}{1 min}
 \begin{itemize}
-  \item Na figura, entram $n$ bits (exemplo: 011) e saem $n$ bits (101).
+  \item Na figura, entram $n$ bits (exemplo: 011) e saem $m$ bits (101).
+  \item Formalmente $f: \{0,1\}^n \to \{0,1\}^m$ com $m \geq n$: a saída pode
+        ter mais bits que a entrada. No nosso exemplo usamos $m = n = 3$.
   \item Não temos acesso ao ``código'' de $f$: só podemos perguntar
         ``quanto vale $f(x)$?''. Cada pergunta é uma \textbf{consulta}.
   \item Por isso o custo dos algoritmos é medido em número de consultas.
@@ -228,7 +230,7 @@ Apenas anunciar o início da seção.
 \slide{14}{Dois tipos de função}{45 s}
 \begin{itemize}
   \item $s = 0^n$: o par de $x$ é ele mesmo ($x \xor 0 = x$), então não há
-        colisões e $f$ é 1-para-1 (uma permutação).
+        colisões e $f$ é 1-para-1 (injetora; quando $m = n$, é uma permutação).
   \item $s \neq 0^n$: $f$ é 2-para-1 e cada saída tem exatamente duas
         entradas.
   \item Descobrir $s$ inclui decidir qual dos dois casos vale.
@@ -236,8 +238,10 @@ Apenas anunciar o início da seção.
 
 \slide{15}{Definição formal}{1 min}
 \begin{itemize}
-  \item Ler o bloco com calma: entrada (acesso a $f$ por oráculo),
-        promessa, objetivo e custo.
+  \item Ler o bloco com calma: entrada (acesso a $f:\{0,1\}^n\to\{0,1\}^m$,
+        com $m \geq n$, por oráculo), promessa, objetivo e custo.
+  \item Observar que $s$ tem $n$ bits (vive no espaço de \emph{entrada}),
+        mesmo que a saída tenha $m$ bits.
   \item Explicar ``problema de promessa'': o algoritmo só precisa funcionar
         para funções que têm essa estrutura. Não se trata de qualquer $f$.
   \item Versão de decisão: dizer se $f$ é 1-para-1 ou 2-para-1.
@@ -289,7 +293,7 @@ resolvê-lo, primeiro do jeito clássico e depois do jeito quântico, com
 \integranteC.''}
 
 % ============================================================
-\section{\integranteC\ -- Pseudocódigo e análise de complexidade (slides 19 a 33)}
+\section{\integranteC\ -- Pseudocódigo e análise de complexidade (slides 19 a 34)}
 % ============================================================
 
 \slide{19}{Abertura da Seção 3}{5 s}
@@ -307,29 +311,45 @@ Apenas anunciar o início da seção.
         consulta, verifica-se se a saída já apareceu.
 \end{itemize}
 
-\slide{21}{Código em C (1/2): oráculo e programa principal}{1 min}
+\slide{21}{Código em C (1/3): oráculo e limite de $n$}{1 min}
 \begin{itemize}
   \item A função \texttt{f} faz o papel da caixa-preta. Ela conhece
         \texttt{segredo}, mas o algoritmo não acessa essa variável.
-  \item Ela também conta as consultas na variável \texttt{consultas}.
+        Ela também conta as consultas na variável \texttt{consultas}.
   \item A função implementada é: se o bit 1 mais baixo de $s$ estiver ligado
         em $x$, devolve $x \xor s$; caso contrário devolve $x$. Ela satisfaz a
-        promessa e é a mesma usada no Qiskit.
-  \item O \texttt{main} lê $n$ e $s$ da linha de comando. Mostrar o exemplo de
-        uso no rodapé.
+        promessa, usa $m = n$ e é a mesma usada no Qiskit.
+  \item Todos os valores usam \texttt{long}/\texttt{unsigned long}.
+  \item \texttt{n\_maximo()} calcula, com \texttt{sizeof}, o maior $n$
+        seguro: $2^n$ precisa caber em \texttt{unsigned long} (deslocamento
+        \texttt{1UL << n} sem overflow) e o tamanho da tabela,
+        $2^n \cdot$ \texttt{sizeof(long)} bytes, precisa caber em
+        \texttt{size\_t}. Em Linux 64 bits o limite é $n = 60$.
 \end{itemize}
 
-\slide{22}{Código em C (2/2): busca por colisão}{1 min}
+\slide{22}{Código em C (2/3): busca por colisão}{1 min}
 \begin{itemize}
-  \item O vetor \texttt{visto} tem $2^n$ posições e guarda, para cada saída,
-        a entrada que a gerou ($-1$ = ainda não vista).
+  \item O vetor \texttt{visto} tem $2^n$ posições do tipo \texttt{long} e
+        guarda, para cada saída, a entrada que a gerou ($-1$ = ainda não vista).
+  \item Se o \texttt{malloc} falhar (memória insuficiente), a função devolve
+        $-1$.
   \item O laço consulta $x = 0, 1, 2, \ldots$ até $2^{n-1}$. Na primeira
         colisão devolve $x \xor$ \texttt{visto[y]}.
-  \item Custo: tempo $O(2^n)$ e também memória $O(2^n)$, inviável já para
-        $n$ moderado.
+  \item Custo: tempo $O(2^n)$ e também memória $O(2^n)$. Na prática, a
+        memória acaba bem antes do limite de $n = 60$: com $n = 40$ a tabela
+        já ocuparia 8~TB.
 \end{itemize}
 
-\slide{23}{Complexidade da solução clássica}{1 min 30 s}
+\slide{23}{Código em C (3/3): programa principal}{45 s}
+\begin{itemize}
+  \item O \texttt{main} lê $n$ e $s$ (em binário) da linha de comando.
+  \item Validações: $n$ entre 1 e \texttt{n\_maximo()}; $s$ com no máximo
+        $n$ bits (e sem estouro no \texttt{strtoul}); falta de memória.
+        Em todos esses casos o programa mostra uma mensagem e termina.
+  \item Mostrar o exemplo de uso no rodapé.
+\end{itemize}
+
+\slide{24}{Complexidade da solução clássica}{1 min 30 s}
 \begin{itemize}
   \item Coluna da busca sequencial (o nosso código):
     \begin{itemize}
@@ -345,7 +365,7 @@ Apenas anunciar o início da seção.
         seção 4). Continua exponencial.
 \end{itemize}
 
-\slide{24}{Solução quântica: ferramentas}{1 min 30 s}
+\slide{25}{Solução quântica: ferramentas}{1 min 30 s}
 \begin{itemize}
   \item Porta de Hadamard: leva $\ket{0}$ e $\ket{1}$ a superposições com sinais
         $+$ e $-$. Na forma compacta, o sinal é $(-1)^{bz}$.
@@ -358,38 +378,40 @@ Apenas anunciar o início da seção.
         $(x\xor s)\cdot y = (x\cdot y) \xor (s\cdot y)$.
 \end{itemize}
 
-\slide{25}{O oráculo $U_f$ e o circuito}{1 min}
+\slide{26}{O oráculo $U_f$ e o circuito}{1 min}
 \begin{itemize}
   \item Operações quânticas precisam ser reversíveis. Por isso o oráculo não
         ``substitui'' $x$ por $f(x)$: ele faz XOR de $f(x)$ em um segundo
         registrador.
-  \item Circuito: dois registradores de $n$ qubits, Hadamard no primeiro,
-        oráculo, Hadamard de novo no primeiro, e medição do primeiro.
+  \item Circuito: um registrador de entrada com $n$ qubits e um de saída com
+        $m$ qubits. Hadamard no primeiro, oráculo, Hadamard de novo no
+        primeiro, e medição só do primeiro. O registrador de saída nunca
+        recebe Hadamard, por isso o valor de $m$ não altera a análise.
   \item As linhas tracejadas marcam os estados $\ket{\psi_0}$ a $\ket{\psi_3}$,
         que serão calculados nos próximos slides.
   \item Cada execução do circuito faz \textbf{uma} consulta.
 \end{itemize}
 
-\slide{26}{Desenvolvimento matemático (1/2)}{1 min 30 s}
+\slide{27}{Desenvolvimento matemático (1/2)}{1 min 30 s}
 \begin{itemize}
   \item $\ket{\psi_0}$: tudo em zero.
   \item $\ket{\psi_1}$: o Hadamard cria a superposição de todas as $2^n$
         entradas.
   \item $\ket{\psi_2}$: o oráculo, aplicado uma única vez, gera todos os pares
         $\ket{x}\ket{f(x)}$ ao mesmo tempo (paralelismo quântico).
-  \item $\ket{\psi_3}$: aplicar a fórmula do Hadamard do slide 24 em cada
+  \item $\ket{\psi_3}$: aplicar a fórmula do Hadamard do slide 25 em cada
         $\ket{x}$.
   \item Bloco laranja: se medíssemos $\ket{\psi_2}$, sairia só um par
         aleatório, o que não ajuda. O ganho vem da \textbf{interferência}
         produzida pelo segundo Hadamard.
 \end{itemize}
 
-\slide{27}{Desenvolvimento matemático (2/2): interferência}{2 min}
+\slide{28}{Desenvolvimento matemático (2/2): interferência}{2 min}
 \begin{itemize}
   \item Este é o slide central do algoritmo e merece calma.
   \item As entradas $x$ e $x\xor s$ têm a mesma saída $z$, então seus termos
         se somam no mesmo $\ket{y}\ket{z}$.
-  \item Usando a propriedade do slide 24, colocar $(-1)^{x\cdot y}$ em
+  \item Usando a propriedade do slide 25, colocar $(-1)^{x\cdot y}$ em
         evidência e obter o fator $[1 + (-1)^{s\cdot y}]$.
   \item Se $s\cdot y = 1$, o fator é $1 - 1 = 0$ e a amplitude se anula
         (interferência destrutiva). Se $s \cdot y = 0$, o fator é 2 e a
@@ -400,7 +422,7 @@ Apenas anunciar o início da seção.
         que satisfazem $y\cdot s = 0$.
 \end{itemize}
 
-\slide{28}{Pós-processamento clássico}{1 min}
+\slide{29}{Pós-processamento clássico}{1 min}
 \begin{itemize}
   \item Cada execução fornece uma equação linear $y\cdot s = 0$ (módulo 2).
   \item Com $n-1$ equações independentes, sobram só duas soluções: $0^n$ e
@@ -411,7 +433,7 @@ Apenas anunciar o início da seção.
         ($f(0^n) = f(s')$?). Se o teste falhar, a resposta é $0^n$.
 \end{itemize}
 
-\slide{29}{Pseudocódigo do algoritmo quântico}{1 min}
+\slide{30}{Pseudocódigo do algoritmo quântico}{1 min}
 \begin{itemize}
   \item Ler o algoritmo: repetir o circuito até juntar $n-1$ vetores
         independentes, resolver o sistema e verificar o candidato.
@@ -419,7 +441,7 @@ Apenas anunciar o início da seção.
         são descartadas. Por isso o número de repetições é aleatório.
 \end{itemize}
 
-\slide{30}{Qiskit (1/3): o oráculo}{1 min}
+\slide{31}{Qiskit (1/3): o oráculo}{1 min}
 \begin{itemize}
   \item Primeiro laço: CNOTs copiam $x$ para o segundo registrador.
   \item Depois: usando o qubit $i$ (bit 1 mais baixo de $s$) como controle,
@@ -428,16 +450,16 @@ Apenas anunciar o início da seção.
         por isso a cadeia $s$ é invertida (\texttt{s[::-1]}).
 \end{itemize}
 
-\slide{31}{Qiskit (2/3): circuito e execução}{1 min}
+\slide{32}{Qiskit (2/3): circuito e execução}{1 min}
 \begin{itemize}
-  \item \texttt{circuito\_simon} monta exatamente o circuito do slide 25:
+  \item \texttt{circuito\_simon} monta exatamente o circuito do slide 26:
         Hadamard, oráculo, Hadamard e medição do primeiro registrador.
   \item O programa principal usa $s = 110$ e o \texttt{StatevectorSampler}
         (simulador do Qiskit) com 1024 execuções (\emph{shots}).
   \item Os resultados reais serão mostrados na seção 5.
 \end{itemize}
 
-\slide{32}{Qiskit (3/3): pós-processamento}{1 min}
+\slide{33}{Qiskit (3/3): pós-processamento}{1 min}
 \begin{itemize}
   \item Eliminação de Gauss em GF(2) usando inteiros como vetores de bits:
         o XOR (\texttt{\textasciicircum=}) faz o papel da soma de linhas.
@@ -447,7 +469,7 @@ Apenas anunciar o início da seção.
   \item Não é preciso ler linha por linha: basta explicar a ideia.
 \end{itemize}
 
-\slide{33}{Complexidade da solução quântica}{1 min 30 s}
+\slide{34}{Complexidade da solução quântica}{1 min 30 s}
 \begin{itemize}
   \item Melhor caso: $n-1$ consultas, quando todas as medições já são
         independentes (mais 2 de verificação).
@@ -464,13 +486,13 @@ Apenas anunciar o início da seção.
 diferença? \integranteD\ compara os desempenhos.''}
 
 % ============================================================
-\section{\integranteD\ -- Desempenho comparado (slides 34 a 41)}
+\section{\integranteD\ -- Desempenho comparado (slides 35 a 42)}
 % ============================================================
 
-\slide{34}{Abertura da Seção 4}{5 s}
+\slide{35}{Abertura da Seção 4}{5 s}
 Apenas anunciar o início da seção.
 
-\slide{35}{O que estamos comparando?}{1 min}
+\slide{36}{O que estamos comparando?}{1 min}
 \begin{itemize}
   \item A métrica é a \textbf{complexidade de consultas}, ou seja, quantas
         vezes cada algoritmo chama o oráculo. O oráculo é o mesmo para os dois
@@ -483,7 +505,7 @@ Apenas anunciar o início da seção.
         superior (``no máximo'').
 \end{itemize}
 
-\slide{36}{Por que o clássico precisa de $\Omega(2^{n/2})$ consultas?}{2 min}
+\slide{37}{Por que o clássico precisa de $\Omega(2^{n/2})$ consultas?}{2 min}
 \begin{itemize}
   \item Este é o argumento-chave da seção. Raciocínio: enquanto não aparece
         uma colisão, todas as saídas vistas são diferentes.
@@ -498,7 +520,7 @@ Apenas anunciar o início da seção.
         artigo.
 \end{itemize}
 
-\slide{37}{O limite é justo: paradoxo do aniversário}{1 min}
+\slide{38}{O limite é justo: paradoxo do aniversário}{1 min}
 \begin{itemize}
   \item Paradoxo do aniversário: com 23 pessoas, a chance de duas fazerem
         aniversário no mesmo dia passa de 50\%, porque o que importa é o número
@@ -512,7 +534,7 @@ Apenas anunciar o início da seção.
         $2^{n-1}+1$.
 \end{itemize}
 
-\slide{38}{Por que o quântico precisa de apenas $O(n)$ consultas?}{1 min 30 s}
+\slide{39}{Por que o quântico precisa de apenas $O(n)$ consultas?}{1 min 30 s}
 \begin{itemize}
   \item Cada execução custa uma consulta e devolve um $y$ uniforme no
         subespaço de dimensão $n-1$ ortogonal a $s$.
@@ -526,7 +548,7 @@ Apenas anunciar o início da seção.
         tempo polinomial.
 \end{itemize}
 
-\slide{39}{Comparação numérica}{1 min 30 s}
+\slide{40}{Comparação numérica}{1 min 30 s}
 \begin{itemize}
   \item Ler a tabela de cima para baixo. Para $n = 4$ ou $n = 10$ a diferença
         é pequena, mas a partir de $n = 50$ as colunas clássicas explodem.
@@ -539,7 +561,7 @@ Apenas anunciar o início da seção.
         razoável: são $\approx 10^{45}$ consultas.
 \end{itemize}
 
-\slide{40}{Crescimento das curvas}{45 s}
+\slide{41}{Crescimento das curvas}{45 s}
 \begin{itemize}
   \item Explicar que o eixo vertical está em escala logarítmica. Nessa escala,
         exponenciais aparecem como retas.
@@ -548,7 +570,7 @@ Apenas anunciar o início da seção.
         horizontal.
 \end{itemize}
 
-\slide{41}{Comparação com outros algoritmos}{1 min 30 s}
+\slide{42}{Comparação com outros algoritmos}{1 min 30 s}
 \begin{itemize}
   \item Deutsch--Jozsa: um algoritmo clássico probabilístico resolve com
         $O(1)$ consultas, então a vantagem é só contra o determinístico.
@@ -567,13 +589,13 @@ Apenas anunciar o início da seção.
 exemplo concreto.''}
 
 % ============================================================
-\section{\integranteE\ -- Exemplos, referências e conclusão (slides 42 a 53)}
+\section{\integranteE\ -- Exemplos, referências e conclusão (slides 43 a 54)}
 % ============================================================
 
-\slide{42}{Abertura da Seção 5}{5 s}
+\slide{43}{Abertura da Seção 5}{5 s}
 Apenas anunciar o início da seção.
 
-\slide{43}{Exemplo: $n=3$ e $s=110$}{1 min}
+\slide{44}{Exemplo: $n=3$ e $s=110$}{1 min}
 \begin{itemize}
   \item Apresentar a tabela completa da função. As cores indicam os pares,
         como no slide 13.
@@ -583,7 +605,7 @@ Apenas anunciar o início da seção.
         $f$.
 \end{itemize}
 
-\slide{44}{Execução clássica passo a passo}{1 min}
+\slide{45}{Execução clássica passo a passo}{1 min}
 \begin{itemize}
   \item Simular o programa em C: consulta 000, 001, 010, 011 (todas as saídas
         são novas) e na consulta 100 a saída 100 já tinha aparecido com 010.
@@ -593,17 +615,17 @@ Apenas anunciar o início da seção.
   \item Mostrar a saída real do programa no bloco da direita.
 \end{itemize}
 
-\slide{45}{O circuito para $s = 110$}{1 min}
+\slide{46}{O circuito para $s = 110$}{1 min}
 \begin{itemize}
   \item Qubits $q_0$ a $q_2$ formam o primeiro registrador (entrada) e $q_3$ a
         $q_5$ o segundo (saída).
   \item As três primeiras CNOTs copiam $x$ e as duas últimas, controladas por
         $q_1$, fazem o XOR com 110.
   \item Curiosidade: as duas CNOTs $q_1 \to q_4$ se cancelam, e por isso o bit
-        do meio de $f(x)$ é sempre 0 (pode-se conferir na tabela do slide 43).
+        do meio de $f(x)$ é sempre 0 (pode-se conferir na tabela do slide 44).
 \end{itemize}
 
-\slide{46}{Estados intermediários}{1 min 30 s}
+\slide{47}{Estados intermediários}{1 min 30 s}
 \begin{itemize}
   \item Mostrar $\ket{\psi_2}$ agrupado em quatro pares, um para cada saída.
   \item Fazer a conta para um par: $\ket{010} + \ket{100}$. Após o Hadamard,
@@ -613,9 +635,9 @@ Apenas anunciar o início da seção.
         $s\cdot y = 0$ (000, 001, 110 e 111), cada um com probabilidade 1/4.
 \end{itemize}
 
-\slide{47}{Simulação no Qiskit}{1 min}
+\slide{48}{Simulação no Qiskit}{1 min}
 \begin{itemize}
-  \item Este é o histograma real obtido com o código do slide 31 (1024
+  \item Este é o histograma real obtido com o código do slide 32 (1024
         \emph{shots}).
   \item Os resultados com $s \cdot y = 1$ aparecem \textbf{zero} vezes, o que
         confirma a interferência destrutiva. Os outros quatro ficam perto de
@@ -623,7 +645,7 @@ Apenas anunciar o início da seção.
   \item Os números mudam a cada execução porque a medição é aleatória.
 \end{itemize}
 
-\slide{48}{Recuperando $s$}{1 min}
+\slide{49}{Recuperando $s$}{1 min}
 \begin{itemize}
   \item Supor que saíram $y = 001$ e $y = 111$. Montar as duas equações e
         resolver: $s_0 = 0$ e $s_2 = s_1$.
@@ -633,7 +655,7 @@ Apenas anunciar o início da seção.
         por isso às vezes são necessárias mais execuções.
 \end{itemize}
 
-\slide{49}{E se $s = 000$?}{45 s}
+\slide{50}{E se $s = 000$?}{45 s}
 \begin{itemize}
   \item Sem pares não há cancelamento, e os 8 resultados aparecem com
         probabilidade igual.
@@ -641,13 +663,13 @@ Apenas anunciar o início da seção.
         candidato falso, a verificação $f(000) = f(s')$ o descarta.
   \item Comentar o bloco verde: para $n=3$ a diferença entre clássico e
         quântico é pequena, mas ela cresce exponencialmente (retomar a tabela
-        do slide 39).
+        do slide 40).
 \end{itemize}
 
-\slide{50}{Abertura da Seção 6 -- Referências}{5 s}
+\slide{51}{Abertura da Seção 6 -- Referências}{5 s}
 Apenas anunciar a seção.
 
-\slide{51 e 52}{Referências bibliográficas}{1 min}
+\slide{52 e 53}{Referências bibliográficas}{1 min}
 \begin{itemize}
   \item Não ler todas. Destacar as principais:
     \begin{itemize}
@@ -661,7 +683,7 @@ Apenas anunciar a seção.
   \item Avisar que os códigos (C e Qiskit) estão disponíveis com o grupo.
 \end{itemize}
 
-\slide{53}{Conclusão e perguntas}{1 min}
+\slide{54}{Conclusão e perguntas}{1 min}
 \begin{itemize}
   \item Retomar os quatro pontos: (1) primeira vantagem exponencial contra
         algoritmos probabilísticos; (2) ingredientes: XOR, Hadamard,

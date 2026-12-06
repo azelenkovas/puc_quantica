@@ -1,1 +1,7 @@
+# Script (simon_qiskit.py)
 qiskit>=1.0,<3
+
+# Notebook (simon_notebook.ipynb): graficos, desenho de circuitos e Jupyter
+matplotlib
+pylatexenc
+jupyter
